@@ -1,0 +1,70 @@
+We specify the calculations in the accompanying \texttt{anc} directory. Each line of \texttt{high16\_21.chain} following the count gives the repeat successor $r_j$, change successor $c_j$ and numerator $a_j$ of $p_j=a_j/2^{14}$. The initial history label is all zero. The checker propagates the 15-bit labels along every positive-probability transition by shifting in the change indicator and checks consistency.
+\subsection*{Lower endpoint}
+Let $G=2^{14}$ and $M=2^{62}$. For a starting state $(j,x)$ write $L_{j,x}(w,b)$ for the probability of the output string $wb$, where $b$ is its final bit. Starting from
+\[
+ L_{j,x}(\varnothing,b)=(1-p_j)\mathbf{1}\{x=b\}+p_j/2,
+\]
+prepend one observation at a time using
+\begin{equation}\label{rec}
+ \begin{aligned}L_{j,x}(yw,b)&=(1-p_j)\mathbf{1}\{x=y\}L_{r_j,x}(w,b)
+ \\ &+\tfrac{p_j}{2}L_{c_j,1-x}(w,b).\end{aligned}
+\end{equation}
+The initial masses are exact multiples of $1/M$. At each step store the floor in units of $1/M$ after adding the two terms. The coefficients are nonnegative, so no stored probability exceeds its true value.
+
+For masses $a,b\ge0$ put $F(a,b)=(a+b)h_2(a/(a+b))$ with $F(0,0)=0$, where $h_2$ denotes binary entropy. The sum of $F$ over the two final-bit masses for every prefix $w$ of length 24 gives $b_j$ when starting from $(j,0)$. Since $\partial_a F=\log((a+b)/a)\ge0$ and similarly for $b$, replacing the masses by their lower approximations is safe, including at zero by continuity.
+
+For integers $A,B$ representing these masses, let $s=A+B$. If either mass vanishes, return zero. Otherwise put $D=2^{15}$, $i=\lfloor DA/s\rfloor$ and $e=DA-is$. The supplied heights satisfy $0\le T_i\le 2^{40}h_2(i/D)$. By concavity, a lower contribution in integer units is
+\[
+ \left\lfloor\frac{(s-e)T_i+eT_{i+1}}{2^{40}}\right\rfloor .
+\]
+Let $h_j$ be the sum of these integers. The computation uses only prefixes ending in zero, summed over both starting bits. Complementing all bits maps the omitted half to the second starting bit and interchanges the two final masses. The chord contributions are symmetric, as the height table is symmetric. Thus $h_j/M\le b_j$.
+
+\textbf{Finite check.} Start $w=0$ and repeat 400 times the update
+\[
+ u_j=\left\lfloor\frac{G h_j-M a_j+(G-a_j)w_{r_j}+a_j w_{c_j}}{G}\right\rfloor,
+ 
+\]
+then replace all $w_j$ simultaneously by $u_j-u_0$. Use $v=w/M$. Convergence of the iteration is immaterial. Direct integer evaluation gives
+\begin{align*}
+ \min_j\big\{G(h_j-w_j)-Ma_j+(G-a_j)w_{r_j}+a_jw_{c_j}\big\}
+ \\ &=41134889951454238294016.
+\end{align*}
+Dividing by $GM=2^{76}$ gives a value strictly larger than $0.544415735477$.
+
+\subsection*{Upper endpoint}
+Write $T=10^{12}$. In \texttt{test19.txt} the first integer is $m=19$. The next $2^{m-1}$ integers specify $TQ(1\mid w)$ for the $m$-bit words beginning with zero in lexicographic order. The remaining $2^m$ integers specify $Tf(u)$ for the $(m+1)$-bit words beginning with zero. For bitwise complement $\bar w$, use
+\[
+ Q(1\mid\bar w)=1-Q(1\mid w),\qquad f(\bar u)=f(u).
+\]
+These are choices of the test and potential. The input law in the converse is unrestricted.
+
+For each output word $y_1^{m+1}$ form an integer $L(y)\ge -T\log Q(y_{m+1}\mid y_1^m)$ by the rule below. For an input word $x$ let $\mathcal F(x)$ be the output words agreeing with its repeats, with both values allowed on every change. If $x$ has $d$ changes, all $2^d$ words in $\mathcal F(x)$ have equal probability. The integer to maximize is
+\[
+ \left\lceil 2^{-d}\sum_{y\in\mathcal F(x)} L(y)\right\rceil
+ - T\mathbf{1}\{x_m\ne x_{m+1}\}+Tf(v)-Tf(u).
+\]
+The verifier evaluates all these sums together. Begin with the loss array indexed by $y_1^{m+1}$, fixing $x_0=0$ by complement symmetry. Replace $y_i$ by $x_i$ from left to right. For fixed other indices let $(a,b)$ be the entries for $y_i=0,1$. The new pair is
+\[
+ \begin{cases}
+ (2a,a+b),&x_{i-1}=0,\\
+ (a+b,2b),&x_{i-1}=1.
+ \end{cases}
+\]
+Each replacement averages a switch and multiplies by two. Divide by $2^{m+1}$ with upward rounding only at the end. The resulting maximum over 2,097,152 edges (half evaluated explicitly) is $544490548935$ in units of $1/T$. This verifies the upper endpoint.
+
+\subsection*{Enclosing logarithms}
+After removing powers of two, take $1\le z\le2$ and $u=(z-1)/(z+1)$. Then
+\[
+ 0\le\ln z-2\sum_{i=0}^{19}\frac{u^{2i+1}}{2i+1}
+ \le\frac{2u^{41}}{41(1-u^2)} .
+\]
+At scale $10^{23}$ sum the floors of the 20 terms. Add 20 units and the upward-rounded tail for the upper enclosure. Divide the upper bound by the lower enclosure of $\ln 2$ for the output losses, reversing these directions for the entropy grid. All final comparisons use integers. The floating estimate of the chord index is corrected by integer comparisons before use.
+\textbf{Full verification.} In the ancillary directory, use Python 3.10 or later and a C++17 compiler supporting unsigned 128-bit integers. Keep assertions enabled.
+\begin{verbatim}
+c++ -O3 -std=c++17 -pthread exact.cpp -o entropy
+./entropy 24 > replay.txt
+cmp replay.txt exact24.txt
+python3 lower.py replay.txt
+python3 upper.py test19.txt
+\end{verbatim}
+The depth-24 recursion is the expensive part. It enumerates $2^{23}$ prefixes for each of the two starting labels and all histories. Scaled transition products are at most $2^{77}$ and scaled chord numerators at most $2^{102}$. For each history the sum of the rounded contributions is at most $M$, since each is bounded by its prefix mass in the same units. The remaining calculations use Python integers. For a quick partial check, \texttt{python3 lower.py} reads the stored sums directly.
