@@ -1,0 +1,203 @@
+\section{Exact capacities from finite memories}\label{sec:exact}
+\setcounter{equation}{4}
+The next two examples use the upper formula to select a target output law and the lower formula to realize it with an autonomous source. Write $C_{\rm nf}=C$ and let $C_{\rm fb}$ be the capacity with output feedback. Binary entropy is denoted by $h_2$.
+
+\subsection{The Z-channel with no consecutive input ones}\label{sec:exact-z}
+
+The transmitted sequence $D_i$ contains no consecutive ones. A zero is received correctly, and a one is erased to zero with probability $\beta$. Represent the constraint by an unconstrained binary driver $X_i$:
+\[
+ D_i=(1-X_{i-1})X_i,\qquad S_{i-1}=X_{i-1},\qquad S_i=X_i .
+\]
+Consecutive rises are impossible. Conversely, for $X_0=0$, every legal transmitted word is obtained by setting $X^n=D^n$. The equivalent finite-state channel is unifilar and forgets its initial state after one use.
+
+\begin{theorem}[Constrained Z-channel]\label{thm:exact-z}
+For $0\le\beta<1$, set $k=h_2(\beta)/(1-\beta)$. Then
+\[
+ C_{\rm nf}=C_{\rm fb}
+ =\log_2\!\left(\frac{1+\sqrt{1+4\,2^{-k}}}{2}\right)
+ \quad\text{for }0\le\beta\le\tfrac12.
+\]
+For $\tfrac12<\beta<1$, $C_{\rm nf}<C_{\rm fb}$. Both capacities are zero at $\beta=1$.
+\end{theorem}
+
+\sub{A one-output test selects the target}
+Use the unifilar form of Theorem~2 with constant $T$ and $V'=Y$. Put $s=1-\beta$ and $q=\Pr(Y=1\mid V=0)$. A received one forces a zero at the next use. In stationarity,
+\[
+ \Pr(Y=1)=\frac{q}{1+q},\qquad
+ \Pr(D=1)=\frac{q}{s(1+q)},\qquad
+ H(Y\mid V)-H(Y\mid X,S)=\frac{h_2(q)-kq}{1+q}.
+\]
+Let $q_*$ be the unique solution in $(0,1)$ of $(1-q_*)^2=2^kq_*$. Expanding binary divergence yields
+\begin{equation}
+ \frac{h_2(q)-kq}{1+q}
+ =-\log_2(1-q_*)-
+ \frac{D_2(\mathrm{Bern}(q)\Vert\mathrm{Bern}(q_*))}{1+q}.
+ \label{eq:z-target}
+\end{equation}
+Here $D_2$ is relative entropy in bits. The maximum is the feedback capacity from \cite[Cor.~3, eq.~(10)]{rllbibo}. Their restriction $q\le s$ leaves the maximum unchanged, since $q_*<2^{-k}\le s$. The resulting bound is the displayed expression in Theorem~\ref{thm:exact-z}.
+
+\sub{A binary Markov driver realizes the target}
+Take the stay probabilities of the driver in states $0$ and $1$ to be $a$ and $b$, respectively. In Theorem~1 use $A=U=S$ and $V'=Y$. After a one the state is $1$. The following output is zero, after which the state is $0$ with probability $1-b$. Use that same posterior after every zero. The transition checks are
+\[
+ q=s(1-b)(1-a),\qquad
+ (1-q)(1-b)=(1-b)a+b(1-b),
+\]
+or equivalently
+\[
+ a+b=1-q,\qquad ab=\frac{\beta q}{s}.
+\]
+These equations preserve the posterior rows $(1-b,b)$ and $(0,1)$ given $V=0$ and $V=1$. Giving $V=1$ mass $q/(1+q)$ makes the joint law stationary. The posterior after a transition depends on $Y$ alone, which gives the Markov condition in Theorem~1. The resulting lower bound is \eqref{eq:z-target} with this $q$.
+
+At $q=q_*$, the two roots lie in $[0,1]$ precisely when
+\[
+ (1-q_*)^2-4\beta q_*/s\ge0 .
+\]
+For $0<\beta<1$, substituting $2^k=s^{-1}\beta^{-\beta/s}$ reduces this to $-\log_2\beta\ge2(1-\beta)$, which holds exactly up to $\beta=1/2$. This follows from strict convexity and the zeros at $1/2$ and $1$. At $\beta=0$ the product of the roots is zero and their sum is in $(0,1)$. At $\beta=1/2$ the roots coincide at $a=b=\sqrt2-1$.
+
+\sub{A longer test gives a strict gap above the threshold}
+Write $w(y)=1-y/s$. Under open-loop transmission, independence of the erasure coins gives
+\begin{equation}
+ p_n:=\E\!\left[\prod_{i=1}^n w(Y_i)\,\middle|\,Y_0=1\right]
+   =\Pr(D_1=\cdots=D_n=0\mid Y_0=1)\ge0 .
+ \label{eq:z-zero}
+\end{equation}
+For the target Markov output with transition probability $q_*$ from zero to one, let $p_0=p_1=1$. Its weighted transition matrix and the resulting recurrence are
+\[
+ \begin{pmatrix}1-q_*&-\beta q_*/s\\1&0\end{pmatrix},
+ \qquad
+ p_{n+2}=(1-q_*)p_{n+1}-(\beta q_*/s)p_n .
+\]
+Above the threshold the discriminant is negative, so some $p_n<0$. To see this, a first zero would force a negative next term. If all terms were positive, their successive ratios would strictly decrease since the corresponding quadratic is everywhere positive. A positive limit would be a root, and a limit of zero would make the next ratio negative.
+
+Fix such an $n$. In Theorem~2, queue the next $n+1$ driver inputs and retain the last $n$ outputs. The initial queue fixes the input block before the fresh channel draws, so \eqref{eq:z-zero} holds under every feasible law for this test. Its score is at most \eqref{eq:z-target} by conditioning on the output window rather than only the last output. Equality at the feedback value would force $q=q_*$ and the target transition given each positive-mass output window. Stationarity then gives the target law through length $n+1$, contradicting \eqref{eq:z-zero}. The feasible set is compact and the score continuous, so the maximum is strictly smaller.
+
+At $\beta=1/2$, every stationary input attaining capacity must give the target Markov output. Indeed the only entropy loss in \eqref{eq:z-target} comes from the output entropy rate or a nonoptimal $q$. The double root gives
+\[
+ p_n=(1+\sqrt2\,n)(\sqrt2-1)^n.
+\]
+Since the event $Y_0=1$ selects $D_0=1$ by an independent coin, these are the zero-run tail probabilities after an input one. The tail ratios are never eventually constant. Thus the constrained transmitted process $D$ cannot be finite-order Markov at capacity, even though its driver $X$ is binary Markov.
+
+\subsection{Noisy POST with a fair selector}\label{sec:exact-post}
+A fair independent selector outputs either the current input $X_i$ or the old state $S_{i-1}$. Given $Y_i=0$, set $S_i=0$. Given $Y_i=1$, set $S_i=1$ with probability $1-\eta$, using fresh randomness. This is the fair-selector slice of the noisy-POST model in \cite{nost}. For any fixed input, the physical state contracts in total variation by $(1-\eta)/2$ per use.
+
+The conditional distribution of the new physical state given the latest output is independent of the message and past. Starting at $S_0=Y_0=0$, integrate it out. The equivalent channel state is $j=Y_{i-1}$, with effective matrices $K_j(x,y)$
+\[
+ K_0=\begin{pmatrix}1&0\\1/2&1/2\end{pmatrix},\qquad
+ K_1=\begin{pmatrix}u&1-u\\v&1-v\end{pmatrix},
+ \qquad v=\eta/2,\quad u=(1+\eta)/2 .
+\]
+This reduction also applies with output feedback. For open-loop capacity, indecomposability removes the restriction on the fixed physical start. With feedback, the converse below can omit the initial use, and the same open-loop lower bound applies for every physical start.
+
+\begin{theorem}[Noisy POST]\label{thm:exact-post}
+For every $0\le\eta\le1$, let
+\[
+ \begin{aligned}
+ c(\eta)&=2^{-h_2(v)-(2-\eta)[h_2(u)-h_2(v)]},\\
+ W_*&=\begin{pmatrix}1&1/4\\ c(\eta)&c(1-\eta)\end{pmatrix}.
+ \end{aligned}
+\]
+Then $C_{\rm nf}=C_{\rm fb}=\log_2\rho(W_*)$, where $\rho$ is the Perron eigenvalue. A two-state autonomous source attains the value. At $\eta=1/2$, the rate is $0.286122$ bits per use to six decimal places.
+\end{theorem}
+
+\sub{The test specifies a Markov output}
+Choose $U=V=j$, $U'=V'=Y$, and constant $T$ for the effective channel. For each $j$, solve the two linear equations
+\[
+ \sum_y K_j(x,y)L_{jy}=h_2(K_j(x,0)),\qquad x=0,1.
+\]
+They give $2^{-L_{jy}}=(W_*)_{jy}$. Let $z>0$ satisfy $W_*z=\rho z$ and set $P_{jy}=(W_*)_{jy}z_y/(\rho z_j)$. For any feasible table let $F_j$ be its output law given $j$, and $\pi$ the law of $j$. By stationarity, the terms in $\log_2 z$ cancel and
+\begin{align}
+ H(Y\mid V)-H(Y\mid X,U)
+ &=H(Y\mid V)+\E\log_2(W_*)_{VY}\notag\\
+ &=\log_2\rho-\sum_j\pi_j D_2(F_j\Vert P_j).\label{eq:post-bound}
+\end{align}
+The same upper bound holds with feedback: bound the output entropy by cross entropy against $P$ and write the noise entropy using the conditional channel law given the message and output past. The eigenvector term telescopes to a bounded endpoint term. This gives the bound in bits per use after taking the block limit, consistent with the NOST feedback formula in \cite{nost,fbdual}.
+
+\sub{An autonomous source attains the target}
+Let $G_x(a,b)=\Pr(X=x,A'=b\mid A=a)$, and let $H_j$ be the proposed posterior of $A$ given $V=j$. Seek
+\begin{equation}
+ \sum_x K_j(x,y)H_j G_x=P_{jy}H_y .
+ \label{eq:post-realize}
+\end{equation}
+The right-hand side gives the target output transition and leaves a posterior depending only on the new output. Consequently \eqref{eq:post-realize} is exactly the stationarity and predictor check needed for Theorem~1, with $U'=V'=Y$. Use the initial joint law $\Pr(V=j,A=a)=\pi_j H_j(a)$, where $\pi P=\pi$. The source generates $(X,A')$ using $A$ alone.
+
+Define the two matrices $N_x(j,y)=(W_*)_{jy}(K_j^{-1})_{yx}$. With $c=c(\eta)$ and $d=c(1-\eta)$, they are
+\[
+ N_0=\begin{pmatrix}1&-1/4\\(2-\eta)c&-\eta d\end{pmatrix},\qquad
+ N_1=\begin{pmatrix}0&1/2\\-(1-\eta)c&(1+\eta)d\end{pmatrix},
+ \qquad N_0+N_1=W_*.
+\]
+Let $R$ have columns $(1,1/2)^\mathsf{T}$ and $(1,2)^\mathsf{T}$. Both $R^{-1}N_xR$ are positive, as verified below. Hence $R^{-1}z>0$ by Perron--Frobenius. Put $B=R\,\mathrm{diag}(R^{-1}z)$, $Z=\mathrm{diag}(z)$ and set
+\[
+ H=Z^{-1}B,\qquad G_x=\rho^{-1}B^{-1}N_x B .
+\]
+The matrices $H,G_0+G_1$ are stochastic because $B\mathbf1=z$ and $W_*z=\rho z$. The $G_x$ are nonnegative. Finally,
+\[
+ HG_x=\rho^{-1}Z^{-1}N_xB,\qquad
+ \sum_x K_j(x,y)N_x(j,y')=(W_*)_{jy}\mathbf1\{y'=y\}.
+\]
+These identities give \eqref{eq:post-realize}. The lower bound from Theorem~1 therefore equals \eqref{eq:post-bound} at $F_j=P_j$.
+
+\sub{Verifying positivity for the whole parameter interval}
+For a column $(1,t)^\mathsf{T}$ with $1/2\le t\le2$, set
+\[
+ b_\eta(t)=(2-\eta)c(\eta)-\eta c(1-\eta)t.
+\]
+The slopes of its images under $N_0,N_1$ are $b_\eta(t)/(1-t/4)$ and $2b_{1-\eta}(1/t)$. The first coordinates are positive. To verify both endpoint slopes lie in $(1/2,2)$, it suffices to show
+\[
+ b_\eta(1/2)>7/16,\qquad b_\eta(2)>1/4,\qquad b_\eta(1/2)<1.
+\]
+Indeed $b_\eta(2)\le b_\eta(1/2)$, so these bounds cover both slopes at the two endpoint columns. At $\eta=1/2$, they follow directly from $1/2< c(1/2)=3^{3/4}/4<3/5$.
+
+For all $\eta$, $c(\eta)$ is increasing. Its negative base-two logarithm is the entropy secant through $v,u$, evaluated at $1$. Concavity makes this extrapolated value decrease as either endpoint moves right. Thus for $l\le\eta\le r$,
+\[
+ (2-r)c(l)-rt\,c(1-l)\le b_\eta(t)\le (2-l)c(r)-lt\,c(1-r).
+\]
+For the 64 intervals with endpoints on the grid $k/64$, rational brackets for $c$ give the bounds
+\[
+ b_\eta(1/2)\ge\frac{1249949}{2560000},\qquad
+ b_\eta(2)\ge\frac{80531}{320000},\qquad
+ b_\eta(1/2)\le\frac{11425193}{12800000}.
+\]
+For reproducibility, at a grid point with denominator $N$ the exact power is
+\[
+ c(k/N)^{2N^2}=
+ \frac{(N+k)^{(N+k)(2N-k)}(N-k)^{(N-k)(2N-k)}}
+ {(2N)^{2N^2}\,k^{k(N-k)}(2N-k)^{(2N-k)(N-k)}}.
+\]
+Here $0^0=1$. The ancillary script verifies the rational brackets by integer exponentiation and then checks the three bounds on all 64 intervals.
+
+\subsection{A finite criterion for binary POST}\label{sec:post-criterion}
+The target-output approach also gives a finite feasibility criterion beyond the fair-selector example. Let $K_0,K_1$ be invertible binary POST matrices for an indecomposable channel. Assume the stationary feedback optimization has a unique optimal output kernel $P$ and that $P$ is positive. As in \cite[Th.~2]{zcw}, the feedback-optimal output must be realizable on every finite block if the capacities agree. In the binary case this condition is equivalent to a two-state realization.
+
+For $x=0,1$, set $M_x(j,y)=P_{jy}(K_j^{-1})_{yx}$, and for a word $w=w_1\cdots w_n$ put $M_w=M_{w_1}\cdots M_{w_n}$. Then $C_{\rm nf}=C_{\rm fb}$ if and only if $M_w\mathbf1\ge0$ for every finite word $w$. Equivalently, \eqref{eq:post-realize} has a solution with a row-stochastic $2\times2$ matrix $H$ and nonnegative $2\times2$ matrices $G_0,G_1$ whose sum is stochastic.
+
+\begin{proof}
+For necessity use Theorem~2 with the next $n$ inputs queued and the last $n$ outputs retained. Its score is at most $I(X;Y\mid Y_{\rm prev})\le C_{\rm fb}$. If the capacities agree, a maximizer exists by compactness and both inequalities are tight. Uniqueness fixes the stationary kernel $P$, and equality of the entropies makes the next output independent of the older retained outputs given the last one. Thus the stationary output block of length $n+1$ follows $P$. Its $n$ future inputs were fixed in the initial queue.
+
+Write $f_j(w)$ for the corresponding input-word probabilities given starting output $j$. Invert the output law successively. For a fixed first output $y$, inversion of the suffix channel recovers the target input-word weights starting at $y$. Then inversion of $K_j$ gives
+\[
+ \sum_x K_j(x,y) f_j(xw)=P_{jy} f_y(w),\qquad
+ f(xw)=M_xf(w),\qquad f(\varnothing)=\mathbf1.
+\]
+The suffix inversion is unique by induction on its length, starting with invertibility of $K_0,K_1$. Thus the word weights $M_w\mathbf1$ are nonnegative.
+
+Conversely, suppose all these weights are nonnegative. Their closed conic hull is invariant under $M_0,M_1$. If it is two-dimensional, its boundary rays span it, and $\mathbf1$ is interior: the vectors of each fixed length sum to $P^n\mathbf1=\mathbf1$. Scale the boundary rays as columns of $H$ so $H\mathbf1=\mathbf1$. Then $G_x=H^{-1}M_xH$ is nonnegative, their sum is stochastic, and \eqref{eq:post-realize} follows by multiplying by $K_j$. If the cone is a ray, $M_x\mathbf1$ is a nonnegative scalar multiple of $\mathbf1$ for each $x$, giving an i.i.d. source. It can be represented with two identical rows of $H$. In either case Theorem~1 realizes the target output, and inversion of $K_j$ fixes the input mix needed for the feedback-optimal score.
+\end{proof}
+
+\sub{Two consequences of the criterion}
+At $\eta=1/2$, every stationary capacity-achieving input must induce the same Markov output $P$ by \eqref{eq:post-bound} and equality of the output entropy rate with $H(Y_i\mid Y_{i-1})$. The inversion gives the all-one input probabilities $a_n=\pi M_1^n\mathbf1$, including $a_0=1$. Cayley--Hamilton gives
+\[
+ a_n a_{n+2}-a_{n+1}^{\,2}=(\det M_1)^n(a_2-a_1^2).
+\]
+Here $\det M_1=c(1/2)/(4\rho^2)>0$ and $0.026<a_2-a_1^2<0.027$, as verified by the rational enclosures below. A stationary finite-order Markov input would have an eventually geometric all-one tail. So the two-state hidden source cannot be replaced by a stationary finite-order Markov input at this parameter.
+
+For a strict-gap example take
+\[
+ K_0=\begin{pmatrix}1&0\\3/4&1/4\end{pmatrix},\qquad
+ K_1=\begin{pmatrix}5/8&3/8\\3/8&5/8\end{pmatrix}.
+\]
+The same entropy pricing gives $(W_*)_{01}=27/256$ and $(W_*)_{10}=(W_*)_{11}=2^{-h_2(3/8)}$. The associated Perron law is feedback-feasible since $0<P_{01}<1/4$ and $3/8<P_{10}<5/8$. The identity \eqref{eq:post-bound} makes it the unique optimal output kernel. However,
+\[
+ -0.0044 < (M_1 M_0 M_1 M_1\mathbf1)_1 < -0.0043 ,
+\]
+where the subscript selects starting output $1$. This finite word proves $C_{\rm nf}<C_{\rm fb}$. The ancillary script \texttt{check\_post\_examples.py} verifies both claims using rational interval arithmetic.

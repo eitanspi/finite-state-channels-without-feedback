@@ -26,3 +26,10 @@ Only the witness tables are needed, not the floating-point search.
 The input table has a count followed by zero-based destination indices
 for repeat and flip, and change probability in units of 2^-14.
 The rounding rules and output test format are in calculation.txt (LaTeX notation).
+
+Exact-capacity examples
+-----------------------
+python3 anc/certify_noisy_post.py verifies the cone inequalities for all
+64 parameter intervals using exact integer and rational arithmetic.
+python3 anc/check_post_examples.py verifies the two auxiliary binary
+POST examples using rational intervals.

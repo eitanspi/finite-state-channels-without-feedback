@@ -2,17 +2,19 @@
 
 **Eitan Spivak and Haim H. Permuter**  
 Ben-Gurion University of the Negev  
-Preliminary version · 27 December 2026 · Work in progress
+Preliminary version · 29 December 2026 · Work in progress
 
-[Read the paper](Single-Letter-Bounds-for-Finite-State-Channels-Without-Feedback.pdf) · [Download the source submitted to arXiv](arXiv-source.zip) · [Reproduce the Ising bounds](anc/README.txt)
+[Read the paper](Single-Letter-Bounds-for-Finite-State-Channels-Without-Feedback.pdf) · [Download LaTeX, code, and certificates](https://github.com/eitanspi/finite-state-channels-without-feedback/archive/refs/heads/main.zip)
 
 ## Abstract
 
-We characterize the capacity of uniformly indecomposable finite-state channels without feedback. An achievable rate and a converse use the same two conditional entropies, with different information available to the predictors. The bounds meet when we allow arbitrarily large finite alphabets. The key step in the converse is a finite simulation that preserves the output law exactly and controls the entropy error uniformly over all input words. For the binary Ising channel we obtain **0.54441 ≤ C ≤ 0.54450** bits per use.
+We give two one-transition characterizations of the capacity of indecomposable finite-state channels without feedback. One optimizes over autonomous input sources. The other minimizes a maximum over stationary transition laws. A periodic simulator proves tightness of the converse by sampling a physical state once per block. The optimizations allow arbitrarily large finite memories.
 
-## Files
+We obtain certified intervals for the binary Ising and fair trapdoor channels. For trapdoor, a test on nine future outputs strictly improves the ordinary window bound at fixed order. We also obtain exact no-feedback capacities for the no-consecutive-ones Z-channel up to erasure probability 1/2 and for a fair-selector noisy POST family. A finite-window test proves a strict feedback gain for the constrained Z-channel above 1/2 and below 1.
 
-The PDF was compiled locally from the submitted LaTeX source. Run `pdflatex main.tex` twice to rebuild it. The [ancillary directory](anc/) contains the numerical inputs, code and verification instructions.
+## Reproduction
+
+Extract the source archive and run pdflatex on main.tex twice. The archive includes the ancillary files for the numerical bounds and exact-arithmetic checks for noisy POST in anc/.
 
 ## Citation
 

@@ -1,322 +1,674 @@
-\documentclass[conference,letterpaper,10pt]{IEEEtran}
-\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,cite}
-\usepackage{tikz}
-\usepackage[hidelinks,pdfauthor={Eitan Spivak and Haim H. Permuter},pdftitle={Single-Letter Bounds for Finite-State Channels Without Feedback}]{hyperref}
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=24mm,vmargin=22mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,lmodern,microtype,fancyhdr,xcolor,needspace}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\Alph{subsection}}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newcommand{\head}[1]{\par\smallskip\noindent\textit{#1.}\ }
-\newcommand{\E}{\mathbb E}
-\newcommand{\D}{D}
-\newcommand{\U}{\mathcal U}
-\newcommand{\V}{\mathcal V}
-\newcommand{\A}{\mathcal A}
-\newcommand{\one}{\mathbf 1}
+\newtheorem{proposition}{Proposition}
+\setlength{\emergencystretch}{1em}
+\definecolor{navy}{HTML}{15334B}
+\definecolor{green}{HTML}{116457}
+\usepackage[colorlinks,linkcolor=green,citecolor=green,urlcolor=navy,hypertexnames=false,pdfauthor={Eitan Spivak and Haim H. Permuter},pdftitle={Single-Letter Bounds for Finite-State Channels Without Feedback}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\textcolor{navy}{FINITE-STATE CHANNELS}}
+\fancyhead[R]{\small\sffamily\textcolor{green}{WITHOUT FEEDBACK}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
 \newcommand{\eqd}{\overset{d}{=}}
-\newcommand{\indep}{\perp\!\!\!\perp}
-\newcommand{\eps}{\varepsilon}
-\allowdisplaybreaks
+\newcommand{\E}{\mathbb E}
+\newcommand{\by}[1]{\overset{\text{(#1)}}}
+\newcommand{\byeq}[1]{\overset{\text{\eqref{#1}}}}
+\newcommand{\markovdash}{\mathrel{\text{\textemdash}}}
+\newcommand{\sub}[1]{\medskip\textbf{\color{navy}#1}\par\nobreak}
+\newcommand{\reason}[1]{\par{\small #1}\par}
 \begin{document}
-\title{Single-Letter Bounds for Finite-State\\Channels Without Feedback}
-\author{\IEEEauthorblockN{Eitan Spivak and Haim H. Permuter}
-\IEEEauthorblockA{School of Electrical and Computer Engineering, Ben-Gurion University of the Negev, Beer-Sheva, Israel\\
-eitansp@post.bgu.ac.il\\[3pt]\textit{Preliminary version. Work in progress.}}}
-\maketitle
+\begin{center}
+{\LARGE\bfseries Single-Letter Bounds for Finite-State\\[3pt] Channels Without Feedback}\\[11pt]
+{\large Eitan Spivak and Haim H. Permuter}\\[4pt]
+{\small Electrical and Computer Engineering, Ben-Gurion University of the Negev\\
+\href{mailto:eitansp@post.bgu.ac.il}{\texttt{eitansp@post.bgu.ac.il}}
+\quad
+\href{mailto:haimp@bgu.ac.il}{\texttt{haimp@bgu.ac.il}}}\\[5pt]
+{\small\itshape Preliminary version. Work in progress.}
+\end{center}
 \begin{abstract}
-We characterize the capacity of uniformly indecomposable finite-state channels without feedback. An achievable rate and a converse use the same two conditional entropies, with different information available to the predictors. The bounds meet when we allow arbitrarily large finite alphabets. The key step in the converse is a finite simulation that preserves the output law exactly and controls the entropy error uniformly over all input words. For the binary Ising channel we obtain $0.54441\le C\le 0.54450$ bits per use.
+We give two one-transition characterizations of the capacity of indecomposable finite-state channels without feedback. One optimizes over autonomous input sources. The other minimizes a maximum over stationary transition laws. A periodic simulator proves tightness of the converse by sampling a physical state once per block. The optimizations allow arbitrarily large finite memories. We obtain $0.54441\le C\le0.54450$ for the binary Ising channel and $0.57495366\le C\le0.57496354$ for the fair trapdoor channel. For trapdoor, a test on nine future outputs strictly improves the ordinary window bound at fixed order. We also obtain exact no-feedback capacities for the no-consecutive-ones Z-channel up to erasure probability $1/2$ and for a fair-selector noisy POST family. A finite-window test proves a strict feedback gain for the constrained Z-channel above $1/2$ and below $1$.
 \end{abstract}
 
-\section{Introduction}
-A channel with one bit of memory may require a receiver to track a long history. A finite input model can certify an achievable rate, but optimizing within that model need not bound the performance of a code with longer memory. We seek a converse that covers every input word and approaches the same value as the achievable rates.
+A finite-state channel can have a short physical memory while its output depends statistically on a long input history. The block capacity formula optimizes over entire input words. We study what can be certified by a test on one channel transition.
 
-Let $W_{xy}(s,s')=\Pr(Y=y,S'=s'\mid X=x,S=s)$, where primes denote the next state. The input, output and state alphabets have sizes $a,b,d$. The initial state is fixed. A uniform message selects the entire word before transmission. Capacity $C$ uses vanishing average error and base-two logarithms. We allow arbitrary dependence between the next state and output given the present state and input.
-
-We assume \emph{uniform indecomposability} \cite{bbt,gall}. For some block length $r$, every fixed input block of that length brings the state distributions from any two starting states within total variation distance $\delta<1$. Repeating this argument shows that the channel forgets where it started.
-
-\head{Main result}
-To bound capacity, predict one output twice. First use a summary $V$ of the available information about the output process. Then use the input $X$ and a state $U$ that helps predict channel noise. The difference is
+Both characterizations evaluate
 \[
- J=H(Y\mid V)-H(Y\mid X,U).
+ H(Y\mid V)-H(Y\mid X,U).
 \]
-For an achievable rate, we give the first predictor extra information and restrict the second. For a converse, we reverse their roles. Optimizing these two bounds gives the same capacity. The term \emph{single-letter} describes the objective and constraints on one transition. The memory required to approach capacity may grow exponentially with block length.
+In the lower bound, $V$ may receive extra information about the process and $U$ records past inputs and outputs. In the upper bound, $V$ is updated from outputs alone and $U$ reveals part of the channel noise. The resulting optimizations converge to the same value as their memory sizes grow.
 
-\head{Relation to entropy-rate formulas}
-A short route to an unrestricted supremum already follows from Salek and Smith \cite[Th.~2]{ss}. For a stationary finite-state source driving the channel, take the joint source and channel state as the hidden state. Apply their lower entropy-rate tests to $X$ and $Y$ and an upper test to $(X,Y)$. Subtracting the last bound gives $h(X)+h(Y)-h(X,Y)$ in the supremum, where $h$ denotes entropy rate. Independent blocks with a random phase approximate capacity. Conditioning on hidden states at window boundaries also goes back to Birch \cite{birch}.
+\textit{Previous work.}\enspace
+Finite-state sources and boundary conditioning are classical \cite{bbt,birch}. The entropy-rate tests of Salek and Smith \cite[Th.~2]{ss} also give a route to the unrestricted lower supremum via the entropy rates of $X$, $Y$ and $(X,Y)$. The converse here uses a backward input memory and a simulator valid for every input word. Graph-based tests give earlier upper bounds for unifilar and input-driven channels \cite{hul}.
 
-Our focus is the matching converse. A bound for one source need not be uniform over source sizes. Graph-based test distributions already give dual upper bounds for unifilar and input-driven channels \cite{hul}. We combine a backward input kernel with a finite simulation of hidden noise. The simulation error in conditional entropy is uniform over input words and depends on the physical state count alone. 
+\textit{Organization.}\enspace
+Section~\ref{sec:preliminaries} defines the channel and recalls the block capacity formula.
+Section~\ref{sec:achievability} gives the lower formula and its proof.
+Section~\ref{sec:converse} gives the upper formula, the periodic simulator, and a separate size estimate.
+Section~\ref{sec:applications} applies the formulas to Ising and trapdoor.
+Section~\ref{sec:exact} gives exact capacities for the constrained Z-channel and noisy POST.
+Section~\ref{sec:discussion} discusses what the formulas imply about the required memory and the numerical bounds.
 
-\section{Two ways to bound capacity}
-A prime denotes a state after one use. A table is a joint probability distribution for one transition. We call it balanced if the states before and after the transition have the same joint distribution, denoted by $\eqd$. All alphabets are finite.
+\section{Preliminaries}\label{sec:preliminaries}
+\subsection{Channel model}
 
-\subsection{Lower bound from an input source}
-The source state $A$ generates the input without feedback. Write $Z=(A,S)$ for the source and channel states together. Starting from any joint law of $(Z,V,U)$, use fresh randomness at each step to draw
+\begin{itemize}
+\item $M\sim\mathrm{Unif}\{1,\ldots,2^{nR}\}$,\qquad $X_i=f_i(M)$,\qquad $\widehat M=g(Y^n)$.
+\item Finite alphabets, fixed initial state, vanishing average error. All rates are in bits per channel use.
+\item The channel law is given by
+\[
+ P(y^n,s_1^n\mid x^n,s_0)=\prod_{i=1}^n W(y_i,s_i\mid x_i,s_{i-1}).
+\]
+\item Indecomposability. The total variation distance between terminal state laws tends to zero uniformly over input words and pairs of initial states.
+\end{itemize}
+\begin{figure}[!ht]\centering
+\begin{tikzpicture}[>=stealth,thick,box/.style={draw,minimum height=9mm,inner xsep=8pt}]
+\node[box] (e) at (0,0) {Encoder};
+\node[box] (w) at (4.7,0) {$W(y_i,s_i\mid x_i,s_{i-1})$};
+\node[box] (d) at (9.4,0) {Decoder};
+\draw[->] (-1.8,0) node[left] {$M$} -- (e);
+\draw[->] (e) -- node[above] {$X_i$} (w);
+\draw[->] (w) -- node[above] {$Y_i$} (d);
+\draw[->] (d) -- (11.2,0) node[right] {$\widehat M$};
+\node[draw,inner sep=3pt] (b) at (4.7,-1.25) {Delay};
+\draw[->] (5.8,-.45) -- node[right] {$S_i$} (5.8,-1.25) -- (b.east);
+\draw[->] (b.west) -- (3.6,-1.25) -- node[left] {$S_{i-1}$} (3.6,-.45);
+\end{tikzpicture}
+\caption{Finite-state channel without feedback.}\label{fig:fsc}\end{figure}
+
+\sub{Classical block capacity}
+By the classical indecomposable-channel capacity theorem \cite{bbt,gall}, with $p$ denoting the input-word law,
+\[
+ C=\lim_{n\to\infty}\frac1n\max_p\min_s I(X^n;Y^n\mid S_0=s)
+  =\lim_{n\to\infty}\frac1n\max_{p,s}I(X^n;Y^n\mid S_0=s).
+\tag{B}\label{eq:block}
+\]
+If $S_0$ and $X^n$ have any joint law and the outputs are generated by the physical channel,
 \begin{align*}
- (X,A')&\sim K(\cdot\mid A),\\
- (Y,S')&\sim W(\cdot\mid X,S),\\
- U'&\sim L(\cdot\mid U,X,Y).
+ I(S_0,X^n;Y^n)
+ &\le H(S_0)+I(X^n;Y^n\mid S_0)\\
+ &\le \log|\mathcal S|+\max_{p,s} I(X^n;Y^n\mid S_0=s)\\
+ &=nC+o(n)+\log|\mathcal S|.
 \end{align*}
-Choose $V'$ jointly with all these variables, subject to
-\begin{gather}
- (Z,V,U)\eqd(Z',V',U'),\label{balance}\\
- Z'\indep(V,Y)\mid V'.\label{suff}
-\end{gather}
-Condition (2) means that once $V'$ is known, the old summary and the latest output give no further information about $Z'$. Only $A$ is available to the encoder.
+The $o(n)$ is uniform in the joint law.
 
-\subsection{Upper bound for every input word}
-\head{The noise machine}
-Let $B$ be a stochastic matrix with $d$ columns, one row $B_u$ for each $u\in\U$, including all point masses. Let $Q_{xy}$ be nonnegative matrices on $\U$ satisfying
+
+A prime denotes the memory after one use. In use $i$, unprimed memories have index $i-1$ and primed memories have index $i$. We write $\eqd$ for equality in distribution. For each feasible choice, the auxiliary alphabets are finite. The optimizations impose no fixed upper bound on their sizes.
+
+\section{Capacity from achievable rates}\label{sec:achievability}
+
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+$A$ & Input source memory\\
+$U$ & Record of input--output pairs\\
+$V$ & Output predictor\\
+\end{tabular}
+\end{center}
+
+\subsection{One-step law and statement}
+Draw $(A,S,U,V)$ jointly. Draw the input and then the output from the kernels below, with fresh randomness at each draw.
 \[
-                         B W_{xy}=Q_{xy}B\quad(x,y).                \tag{3}
-\]
-Thus $\sum_yQ_{xy}$ is stochastic. The machine in state $u$ emits $y$ and moves to $u'$ with probability $Q_{xy}(u,u')$. Write $c(u,x)$ for the entropy of its next output. For a fixed input word, multiplying (3) and summing the final state shows that the output law from $u$ equals the physical output law starting from $B_u$. The identity matrix with $Q_{xy}=W_{xy}$ always works, although it may charge too little noise.
-
-\head{Two additional machines}
-The register $T$ reads inputs backward. The predictor $V$ reads outputs forward. Start with any joint law of $(U,X,T',V)$. Using independent random draws, update
-\begin{equation}
 \begin{aligned}
- T&\sim R(\cdot\mid X,T'),\\
- (Y,U')&\sim Q(\cdot\mid U,X),\\
- V'&\sim F(\cdot\mid V,Y).
-\end{aligned}\tag{4}
-\end{equation}
-Require $(U,T,V)\eqd(U',T',V')$. The largest $J$ among these balanced tables is an upper bound. For fixed machines this is a concave maximization on a polytope, since $H(Y\mid X,U)=\E c(U,X)$ is linear in the table.
-
-\begin{theorem}[Matching bounds]\label{th:upper}
-For a uniformly indecomposable finite-state channel without feedback,
-\[
- \boxed{\displaystyle
- \sup_{\text{lower tables}}J=C=
- \inf_{B,Q,R,F}\ \max_{\text{upper tables}}J.}
+ (X,A')&\sim P(x,a'\mid A),\\
+ (Y,S')&\sim W(y,s'\mid X,S),\\
+ U'&=f(U,X,Y).
+\end{aligned}
 \]
-The supremum and infimum range over all finite sizes. Deterministic updates suffice for $L,R,F$.
+Choose $V'$ conditionally on all preceding variables. Require joint stationarity and a Markov chain. In the second condition, once $V'$ is known, $(V,Y)$ gives no further information about $(A',S')$.
+\begin{align}
+ (A',S',U',V')&\eqd(A,S,U,V),\tag{1}\label{eq:stat}\\
+ (V,Y)&\markovdash V'\markovdash (A',S').\tag{2}\label{eq:markov}
+\end{align}
+
+\begin{theorem}[Achievability] For the indecomposable channel in Section~\ref{sec:preliminaries},
+\[
+\boxed{\displaystyle
+ C=\sup_{\substack{\text{finite laws and updates above}\\\text{satisfying } \eqref{eq:stat},\eqref{eq:markov}}}
+ \big[H(Y\mid V)-H(Y\mid X,U)\big].}
+\]
 \end{theorem}
 
-\section{Proof of the lower bound}
-\subsection{The effect of the initial state}
-For input distribution $p$ on length-$n$ words, write $I_s(p)$ for the mutual information $I(X^n;Y^n)$ starting in state $s$. Compare the best choice of starting state with the information guaranteed by one input law for all starting states:
-\[
- M_n=\max_{s,p}I_s(p),\qquad m_n=\max_p\min_s I_s(p).
-\]
-\begin{lemma}[Boundary estimates]\label{lem:bound}
-For any finite-state channel, every initial state and every $n$,
-\[
- C\ge (m_n-\log d)/n .
-\]
-For a physical transmission with an arbitrary joint law of $(S_0,X^n)$ one has $I(X^n;Y^n)\le M_n+\log d$. Under uniform indecomposability,
-\[
- M_n-m_n\le \frac{r\log b+h_2(\delta)}{1-\delta}.
-\]
-\end{lemma}
-\begin{proof}
-Choose independent input blocks of length $n$ with law $p$ in a random codebook of $N$ blocks. For each hypothesized sequence of block entering states, sum the scores
-\[
- \log\frac{W_s(y^n\mid x^n)}{\sum_w p(w)W_s(y^n\mid w)}
-\]
-using the marginalized physical block channel. Give impossible outputs zero likelihood ratio. Work in the random coding ensemble, exposing only the transmitted blocks already used and past channel randomness. Along the true path the conditional mean given the preceding history and the entering state is $I_s(p)$, and the scores on the true support are bounded for fixed $n,p$. The martingale difference law of large numbers gives a sum at least $N(\min_s I_s(p)-\eta)$ with probability tending to one. For a wrong word, conditional on the received sequence, the product of likelihood ratios for each fixed state sequence has expectation at most one. A threshold decoder accepting any consistent high-scoring hypothesis pays at most $d^N$ by a union bound. This gives the stated rate. A finite union or sum over initial states yields one sequence of codes reliable for all of them. Padding a partial block and fixing one codebook of small summed error gives the operational assertion. The upper estimate follows by revealing $S_0$ and conditioning on its values.
-
-Use the same input for two initial states. On each length-$r$ segment couple the two terminal states maximally, then sample the internal trajectories conditional on their endpoints. After coalescence use identical transitions. Pad the input if needed. The first matching segment $T\ge1$ satisfies $\Pr(T>j)\le\delta^j$, so $\E T\le1/(1-\delta)$ and $H(T)\le h_2(\delta)/(1-\delta)$ by comparison with the geometric law. Here $h_2$ denotes binary entropy. Both conditional entropies between the output words are at most $H(T)+r\E T\log b$. Their mutual informations with the input differ by at most the larger of those conditional entropies, by the chain rule.
-\end{proof}
-
-It follows from Fano's inequality and the lemma that $M_n/n,m_n/n\to C$ when $M_n-m_n=o(n)$.  
-
-The weaker condition $M_n-m_n=o(n)$ therefore suffices for the capacity formula. It is not automatic. Consider two absorbing states, one passing every bit perfectly and the other always emitting zero. Then $M_n=n$ and $m_n=0$.
-
-\subsection{Why the observers do not provide feedback}
-Iterate the table conditional on $(Z,V,U)$, starting at its stationary marginal. Summing out both observers gives an autonomous input process followed by the channel. In particular, conditional on $(S_0,X^n)$ the path has exactly the physical law. The initial state can be correlated with the word. At no stage does the encoder draw $X$ conditional on $V,U$ or $S$.
-
-For the output observer one subtlety matters. The table permits $V'$ to depend on $U$, so the process obtained by dropping $U$ need not be Markov. Instead, marginalize the table over $U,U'$ and \emph{iterate that marginal separately}. Its $(Z,X,Y)$ path law is identical because the sampling rule fixes the same transition. In this construction the posterior of $Z_i$ given $(V_0^i,Y_1^i)$ depends only on $V_i$. Induct from $i=0$ using the one-transition law and \eqref{suff}. Therefore
-\[
- H(Y^n)\ \ge\ \sum_{i=1}^n H(Y_i\mid Y^{i-1},V_0^{i-1})=nH(Y\mid V).
-\]
-For the noise observer drop $V,V'$ instead. Given the initial observer, inputs and the outputs, the transitions of $U$ factor as the product of the $L$ kernels. Thus $U_1^{i-1}$, given $U_0,X^n,Y^{i-1}$, conveys no further information about $Y_i$. Consequently
-\[
- H(Y^n\mid X^n)\le \log|\U|+\sum_{i=1}^n H(Y_i\mid X_i,U_{i-1}).
-\]
-Both inequalities concern the same distribution of $(X^n,Y^n)$, even though the two estimates use different couplings. By Lemma~\ref{lem:bound}, $nJ\le I(X^n;Y^n)+\log|\U|\le M_n+\log d+\log|\U|$. Dividing by $n$ and taking the limit gives $J\le C$.
-
-\subsection{Constructing a feasible table without a reset}
-
-Fix a law $p$ on $n$ inputs. Repeat independent words with this law. Choose a stationary distribution of the physical state at the block boundaries for the averaged block transition. Draw a fresh word independently of the entering state. A uniform phase gives a stationary process. At a boundary the source is at the empty prefix, regardless of the physical state.
-
-Just before a transition let $j\in\{0,\ldots,n-1\}$ be the number of completed letters of the current block. With indices local to the block, take
-\[
- A=(j,X_1^j),\qquad V=(j,S_0,Y_1^j),\qquad U=(j,X_1^j,Y_1^j).
-\]
-Use the prefix conditionals for $K$. The input prefix screens the next input from previous channel randomness and from the entering state. The update of $U$ appends the next pair and clears the record at a boundary. At ordinary transitions $V'$ determines $(V,Y)$. At a boundary $V'$ records the new physical state and $A'$ is fixed. In both cases \eqref{suff} holds. The observer's knowledge of the entering state is solely for evaluating an entropy lower bound.
-
-Open-loop operation makes future letters conditionally irrelevant for predicting $Y_i$ given $(X^i,Y^{i-1})$ within this block. Indeed the word was drawn independently of $S_0$ and all future channel randomness. The chain rules give the exact identity
+\subsection{Proof of the lower bound}
+\reason{(a) The two entropy bounds below. \eqref{eq:block} The correlated-start bound.}
+For a fixed feasible law,
 \begin{align*}
- nJ&=H(Y^n\mid S_0)-H(Y^n\mid X^n)\\
-    &=I(X^n;Y^n\mid S_0)-I(S_0;Y^n\mid X^n)
-    \\ &\ge \min_s I_s(p)-\log d.
+ n[H(Y\mid V)-H(Y\mid X,U)]
+ &\by{a}\le H(Y^n)-H(Y^n\mid X^n)+H(U_0)\\
+ &\byeq{eq:block}\le nC+o(n)+\log|\mathcal S|+H(U_0).
 \end{align*}
-Taking $p$ attaining $m_n$ and letting $n$ increase completes the proof. The alphabet sizes are bounded by
+
+Write $Z_i=(A_i,S_i)$. Iterate the full transition for the noise bound. For the output bound, sum out $U,U'$ \emph{before} iterating. Both processes have the same law of $(Z_0^n,X^n,Y^n)$ since
 \[
- |\A|\le\sum_{j<n} a^j,\qquad
- |\V|\le d\sum_{j<n} b^j,\qquad
- |\U|\le\sum_{j<n}(ab)^j.                                      
+ P(z',x,y\mid z,u,v)=P(z',x,y\mid z).
 \]
 
-\head{Unifilar channels}
-If $S'=f(S,X,Y)$, omit $U$ and $L$ entirely. Given the starting state, the input word and previous outputs determine the next state. Thus the block noise entropy conditional on $X^n$ is between $nH(Y\mid X,S)$ and this value plus $\log d$ in a stationary table. For the prefix construction the payoff times $n$ is exactly $I(X^n;Y^n\mid S_0)$. We obtain
-\[
- \boxed{ C=\sup I(X,S;Y\mid V) }
-\]
-using the lower table after deleting $U,U'$, under the same vanishing gap assumption. The encoder remains autonomous. Input-driven channels are a special case.
-
-\section{Proof of the upper bound}
-\begin{proof}[Universal upper bound]
-For an arbitrary code, choose the word first. Run $R$ from a fixed terminal value backwards using private randomness. Start the noise machine at the row for the initial physical state and run the output observer forward. All three use separate random choices. Each step follows (4). Indeed, given the word and $T_i$, the backward choice of $T_{i-1}$ is independent of previous emissions and forward states. The noise machine reproduces the output law of the code. Conditioning yields
+\sub{Output entropy}
+In the reduced process, $P(z_i\mid v_0^i,y^i)=P(z_i\mid v_i)$ by induction. The case $i=0$ is immediate. Apply the induction hypothesis to the first line. The final equality is the Markov condition \eqref{eq:markov}.
 \begin{align*}
- H(Y^N)&\le\sum_{i=1}^N H(Y_i\mid V_{i-1}),\\
- H(Y^N\mid X^N)&\ge\sum_{i=1}^N\E c(U_{i-1},X_i).
+ P(z_i,v_i,y_i\mid v_0^{i-1},y^{i-1})
+ &=\sum_{z_{i-1}}P(z_{i-1}\mid v_{i-1})
+    P(z_i,v_i,y_i\mid z_{i-1},v_{i-1})\\
+ &=P(z_i,v_i,y_i\mid v_{i-1}),\\[2pt]
+ P(z_i\mid v_0^i,y^i)
+ &=P(z_i\mid v_{i-1},v_i,y_i)
+ \byeq{eq:markov}=P(z_i\mid v_i).
 \end{align*}
-Average the step tables. Concavity gives an upper bound using the average table. Its balance defect in total variation is at most $1/N$. Every subsequential limit is feasible. Fano's inequality finishes the converse.
-\end{proof}
+Consequently $P(y_i\mid v_0^{i-1},y^{i-1})=P(y_i\mid v_{i-1})$, by averaging the next-output law over $Z_{i-1}$. Conditioning reduces entropy, and stationarity \eqref{eq:stat} gives the last equality.
+\begin{align*}
+ H(Y^n)
+ &=\sum_i H(Y_i\mid Y^{i-1})\\
+ &\ge\sum_i H(Y_i\mid Y^{i-1},V_0^{i-1})\\
+ &=\sum_i H(Y_i\mid V_{i-1})
+ \byeq{eq:stat}=nH(Y\mid V).
+\end{align*}
 
-\subsection{An explicit approximation guarantee}
-\head{Information released by a split}
-For row $u$, input $x$ and possible output $y$, the normalized row $p=B_uW_{xy}/(B_u W_{xy}\one)$ is a posterior distribution. Write $D$ for relative entropy in bits. By (3) it is the mixture of the $B_{u'}$ with weights $\alpha_{u'}=Q_{xy}(u,u')/(B_u W_{xy}\one)$. Suppose that each such split satisfies
+\sub{Noise entropy}
+In the full process, $U_{i-1}$ is a function of $(U_0,X^{i-1},Y^{i-1})$. Add $U_0$ to the joint entropy, then keep only $X_i,U_{i-1}$ in the conditioning. Use stationarity \eqref{eq:stat} in the last equality.
+\begin{align*}
+ H(Y^n\mid X^n)
+ &\le H(U_0)+\sum_i H(Y_i\mid X^n,Y^{i-1},U_0)\\
+ &\le H(U_0)+\sum_i H(Y_i\mid X_i,U_{i-1})\\
+ &\byeq{eq:stat}=H(U_0)+nH(Y\mid X,U).
+\end{align*}
+
+The autonomous source and physical channel give the block law used in \eqref{eq:block} conditional on the start and input word. Divide the main chain by $n$ with the feasible law fixed, then let $n\to\infty$. Thus $\boxed{H(Y\mid V)-H(Y\mid X,U)\le C}$.
+
+
+\subsection{Tightness of the lower bound}
+\reason{(a) A uniform phase turns the two entropies into block entropies. (b) The word law is chosen using \eqref{eq:block}, and the state information is at most one state entropy.}
+For each $n$ we construct one feasible law whose score satisfies
+\begin{align*}
+ n[H(Y\mid V)-H(Y\mid X,U)]
+ &\by{a}=H(Y^n\mid S_0)-H(Y^n\mid X^n)\\
+ &=I(X^n;Y^n\mid S_0)-I(S_0;Y^n\mid X^n)\\
+ &\by{b}\ge nC+o(n)-\log|\mathcal S|.
+\end{align*}
+
+
+\sub{Block construction and feasibility}
+Choose a word law $p$ attaining the max--min in \eqref{eq:block}. Repeat independent blocks with law $p$. Start the boundary state in an invariant distribution of the averaged block transition. Each new word is independent of its entering state $S_0$.
+
+For a uniform phase $j\in\{0,\ldots,n-1\}$, take
 \[
-                \sum_{u'}\alpha_{u'}\D(B_{u'}\Vert p)\le\eta .     \tag{5}
+ A=(j,X^j),\qquad U=(j,X^j,Y^j),\qquad V=(j,S_0,Y^j).
+\]
+Because the fresh word is independent of the entering state and the channel noise, its next letter given the prefix has law $P(X_{j+1}\mid X^j)$ even when we condition on the other memories. Generate the next input by this prefix law. Append the new symbols to the records and clear the prefixes at the boundary. The uniform phase is preserved by the phase shift, and the invariant boundary law handles the wraparound. Thus
+\[
+ \begin{aligned}
+ j\text{ uniform}+\text{invariant boundary law}
+ &\ \Longrightarrow\ (A',S',U',V')\eqd(A,S,U,V),\\
+ j<n-1
+ &\ \Longrightarrow\ V'\text{ determines }(V,Y),\\
+ j=n-1
+ &\ \Longrightarrow\ V'=(0,S_n,\varnothing)
+                 \text{ determines }(A',S').
+ \end{aligned}
+\]
+In the interior, $V'$ determines $(V,Y)$. At the boundary, $V'$ determines $(A',S')$. Either fact gives the required Markov chain \eqref{eq:markov}.
+
+\reason{Given $X^i$, the suffix of the independently drawn word has no further information about $Y^i$.}
+\sub{Justification of (a) and (b)}
+\begin{align*}
+ nH(Y\mid V)
+ &=\sum_i H(Y_i\mid S_0,Y^{i-1})
+ =H(Y^n\mid S_0),\\[4pt]
+ nH(Y\mid X,U)
+ &=\sum_i H(Y_i\mid X^i,Y^{i-1})\\
+ &=\sum_i H(Y_i\mid X^n,Y^{i-1})
+ =H(Y^n\mid X^n).
+\end{align*}
+
+\begin{align*}
+ n[H(Y\mid V)-H(Y\mid X,U)]
+ &=H(Y^n\mid S_0)-H(Y^n\mid X^n)\\
+ &=I(X^n;Y^n\mid S_0)-I(S_0;Y^n\mid X^n)\\
+ &\ge\min_s I(X^n;Y^n\mid S_0=s)-H(S_0)\\
+ &\byeq{eq:block}\ge nC+o(n)-\log|\mathcal S|.
+\end{align*}
+Each $n$ gives a finite feasible law. Divide by $n$ and let $n\to\infty$. Together with the preceding direction,
+\[
+ \boxed{\sup[H(Y\mid V)-H(Y\mid X,U)]=C.}
 \]
 
-\begin{lemma}[Uniform noise estimate]\label{lem:release}
-For every initial row and every fixed open-loop word,
+
+\Needspace{10\baselineskip}
+\section{Capacity from upper bounds}\label{sec:converse}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+$U$ & Simulator state, representing a row $B(\cdot\mid u)$ on $\mathcal S$\\
+$T$ & Backward input memory\\
+$V$ & Forward output memory
+\end{tabular}
+\end{center}
+
+\subsection{One-step test and statement}
+Fix finite alphabets, a family $B$ containing every point mass, a simulator $Q(y,u'\mid x,u)$, and update functions $g,h$. For every $x,y,s',u$ require
+\begin{equation}
+ \sum_s B(s\mid u)W(y,s'\mid x,s)
+ =\sum_{u'}Q(y,u'\mid x,u)B(s'\mid u').
+ \tag{3}\label{eq:sim}
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[>=stealth,thick]
+\node (u) at (0,0) {$u$};
+\node (s) at (3,.65) {$S$};
+\node (v) at (3,-.65) {$(Y,U')$};
+\node (z) at (6,0) {$(Y,S')$};
+\draw[->,navy] (u)--node[above]{$B$}(s);
+\draw[->,navy] (s)--node[above]{$W$ at $x$}(z);
+\draw[->,green] (u)--node[below]{$Q$ at $x$}(v);
+\draw[->,green] (v)--node[below]{$B$}(z);
+\end{tikzpicture}
+\end{center}
+
+\sub{Maximize over one-step laws}
+Draw $(U,X,T',V)$ jointly and impose
+\begin{equation}
+\begin{aligned}
+ T&=g(X,T'),&
+ (Y,U')&\sim Q(y,u'\mid X,U),&
+ V'&=h(V,Y).
+\end{aligned}
+\tag{4}\label{eq:law}
+\end{equation}
+with $(U,T,V)\eqd(U',T',V')$. The draw from $Q$ uses fresh randomness.
+\begin{theorem}[Converse] For the indecomposable channel in Section~\ref{sec:preliminaries},
+\[
+\boxed{\displaystyle C=\inf_{B,Q,g,h}
+ \max_{\substack{\text{stationary laws}\\\text{in } \eqref{eq:law}}}
+ \big[H(Y\mid V)-H(Y\mid X,U)\big].}
+\]
+\end{theorem}
+The infimum ranges over all finite tests satisfying \eqref{eq:sim}.
+
+\subsection{Proof of the upper bound}
+\reason{(a) Fano. (b) The two entropy inequalities below. (c) Averaging the one-transition laws. We show that their limit points are stationary.}
+For a length-$N$ code of rate $R$, write $\varepsilon_N$ for the Fano term per use. Under a fixed test, the main chain is
+\begin{align*}
+ NR
+ &\by{a}\le I(X^N;Y^N)+N\varepsilon_N\\
+ &\by{b}\le\sum_{i=1}^N[H(Y_i\mid V_{i-1})-H(Y_i\mid X_i,U_{i-1})]
+          +N\varepsilon_N\\
+ &\by{c}\le N[H(Y\mid V)-H(Y\mid X,U)]+N\varepsilon_N .
+\end{align*}
+
+
+\sub{The simulator preserves the output law}
+For fixed $x,y$, let $W_{xy}$ and $Q_{xy}$ be the matrices on physical and simulator states, respectively. Equation \eqref{eq:sim} says $BW_{xy}=Q_{xy}B$. Thus, with $\mathbf 1$ denoting a column of ones,
+\[
+ BW_{x_1y_1}\cdots W_{x_Ny_N}\mathbf 1
+ =Q_{x_1y_1}\cdots Q_{x_Ny_N}B\mathbf 1
+ =Q_{x_1y_1}\cdots Q_{x_Ny_N}\mathbf 1.
+\]
+Initialize at the row for the given physical state.
+
+\sub{Each code induces one-step laws}
+For a length-$N$ code, fix $T_N,V_0$. Compute $T_{i-1}=g(X_i,T_i)$ backward from the preselected word. Compute $V_i=h(V_{i-1},Y_i)$ forward.
+\[
+ P(y_i,u_i\mid u_{i-1},x_i,t_i,v_{i-1})=Q(y_i,u_i\mid x_i,u_{i-1}).
+\]
+Then
+\begin{align*}
+ H(Y^N)
+ &=\sum_i H(Y_i\mid Y^{i-1})
+ \le\sum_i H(Y_i\mid V_{i-1}),\\
+ H(Y^N\mid X^N)
+ &\ge\sum_i H(Y_i\mid X^N,Y^{i-1},U_{i-1})
+ =\sum_i H(Y_i\mid X_i,U_{i-1}).
+\end{align*}
+
+\sub{Average and take a limit}
+\reason{Forgetting the time index increases the first entropy. The second entropy is a linear average because $Q$ is fixed.}
+In the law averaged uniformly over the $N$ transitions,
+\[
+ \frac1N I(X^N;Y^N)
+ \le \frac1N\sum_i
+       [H(Y_i\mid V_{i-1})-H(Y_i\mid X_i,U_{i-1})]
+ \le H(Y\mid V)-H(Y\mid X,U).
+\]
+
+The difference of the averaged joint memory laws is
+\[
+ \frac1N\sum_i(P_{U_i,T_i,V_i}-P_{U_{i-1},T_{i-1},V_{i-1}})
+ =\frac{P_{U_N,T_N,V_N}-P_{U_0,T_0,V_0}}{N}\longrightarrow0.
+\]
+On finite alphabets, limit points satisfy \eqref{eq:law} and stationarity, and entropy is continuous. Thus
+\begin{align*}
+ R &\by{Fano}\le \limsup_N \frac{I(X^N;Y^N)}N
+                  \le\max[H(Y\mid V)-H(Y\mid X,U)],\\[3pt]
+ C &\le\inf_{B,Q,g,h}\max[H(Y\mid V)-H(Y\mid X,U)].
+\end{align*}
+
+
+\subsection{Tightness of the upper bound}
+\reason{(a) The queue fixes the word, the output memory bounds its entropy, and the simulator samples once. (b) The simulator and physical channel have the same output law.
+The $o(n)$ is uniform in the feasible law.}
+For the test constructed below, every feasible law satisfies
+\begin{align*}
+ n[H(Y\mid V)-H(Y\mid X,U)]
+ &\by{a}\le H(Y^n)-H(Y^n\mid U_0,X^n)+\log|\mathcal S|\\
+ &\by{b}\le I(S_0,X^n;Y^n)+\log|\mathcal S|\\
+ &\byeq{eq:block}\le nC+o(n)+2\log|\mathcal S|.
+\end{align*}
+
+\subsection{A simulator that samples once per block}\label{sec:sample}
+
+\sub{Construction}
+Fix a period $n$. A simulator state $u=(j,B_u)$ has phase $j\in\{0,\ldots,n-1\}$ and a physical-state distribution $B_u$. Include every point mass at phase zero.
+
+For a given $u,x$, draw $y$ with probability $w(y)$ and compute the posterior $p_y$:
+\[
+ w(y)=\sum_{s,t}B_u(s)W(y,t\mid x,s),
+ \qquad
+ p_y(t)=\frac{\sum_s B_u(s)W(y,t\mid x,s)}{w(y)} .
+\]
+For $w(y)>0$, update by
+\[
+ U'=\begin{cases}
+       (j+1,p_y),&j<n-1,\\
+       (0,\delta_D),\quad D\sim p_y,&j=n-1,
+     \end{cases}
+\]
+where $\delta_D$ is the point mass at the sampled state $D$. There are finitely many labels, since every row comes from a point mass followed by fewer than $n$ input--output pairs. The rule defines $Q$ and
+\begin{align*}
+ \sum_{u'}Q(y,u'\mid x,u)B_{u'}(s')
+ &= w(y)\,\E[B_{U'}(s')\mid u,x,y]\\
+ &=w(y)p_y(s')=\sum_s B_u(s)W(y,s'\mid x,s).
+\end{align*}
+Both sides vanish when $w(y)=0$. This is \eqref{eq:sim}.
+
+\sub{One state sample costs at most $\log|\mathcal S|$ bits}
+Fix any initial label $u$ and any word $x^n$, suppressing both from the conditioning. In these $n$ uses there is exactly one sampling time $k$, determined by the initial phase. Up to time $k$, the simulator state before each use is a function of the past outputs. After $k$, it is a function of the past outputs and $D$. Therefore
+\begin{align*}
+ \sum_i H(Y_i\mid U_{i-1})
+ &=\sum_{i\le k} H(Y_i\mid Y^{i-1})
+   +\sum_{i>k}H(Y_i\mid Y^{i-1},D),\\[3pt]
+ H(Y^n)-\sum_i H(Y_i\mid U_{i-1})
+ &=\sum_{i>k}I(D;Y_i\mid Y^{i-1})\\
+ &=I(D;Y_{k+1}^n\mid Y^k)\\
+ &\le H(D\mid Y^k)\le\log|\mathcal S|.
+\end{align*}
+The equality on the first line uses the fresh draw from $Q$ with the word fixed. For $k=n$ the second sum is empty. The estimate is uniform in the starting phase and the word.
+
+
+\subsection{Tests approaching capacity}
+
+\sub{Commit the block before drawing the outputs}
+Use the period-$n$ simulator. Choose $g$ to prepend the current input to a length-$n$ queue and drop the last entry. Choose $h$ to keep the last $n-1$ outputs.
+
+Iterate \emph{any} stationary law in \eqref{eq:law}. For $n=3$, for instance,
+\[
+ T_0=(X_1,T_1[1],T_1[2])
+     =(X_1,X_2,T_2[1])
+     =(X_1,X_2,X_3).
+\]
+In general $T_0=X^n$. Conditional on $U_0,T_0$, each $X_i$ in the first block is fixed. At step $i$, \eqref{eq:law} gives the same draw from $Q$ for every appended queue entry and output memory. Summing those variables out gives
+\[
+ P(y^n,u_1^n\mid u_0,x^n)
+ =\prod_{i=1}^n Q(y_i,u_i\mid x_i,u_{i-1}).
+\]
+
+\sub{Compare with the block formula}
+By stationarity and the output window,
+\begin{align*}
+ nH(Y\mid V)
+ &=nH(Y_n\mid Y^{n-1})\\
+ &\le\sum_{i=1}^n H(Y_i\mid Y^{i-1})=H(Y^n).
+\end{align*}
+Average the estimate in Section~\ref{sec:sample} over $(U_0,X^n)$:
+\[
+ nH(Y\mid X,U)=\sum_i H(Y_i\mid X_i,U_{i-1})
+ \ge H(Y^n\mid U_0,X^n)-\log|\mathcal S|.
+\]
+Draw $S_0$ from the row of $B$ indexed by $U_0$, then run the physical channel. Equation \eqref{eq:sim} preserves the conditional output law. The Markov chain $(U_0,X^n)\markovdash(S_0,X^n)\markovdash Y^n$ allows data processing in (a). The correlated-start bound gives the final step.
+\begin{align*}
+ n[H(Y\mid V)-H(Y\mid X,U)]
+ &\le I(U_0,X^n;Y^n)+\log|\mathcal S|\\
+ &\by{a}\le I(S_0,X^n;Y^n)+\log|\mathcal S|\\
+ &\byeq{eq:block}\le nC+o(n)+2\log|\mathcal S|.
+\end{align*}
+
+The inequality holds for \emph{every} stationary law for this test. Maximize, divide by $n$, and let $n\to\infty$. Together with the preceding direction,
+\[
+ \boxed{\inf_{B,Q,g,h}\max[H(Y\mid V)-H(Y\mid X,U)]=C.}
+\]
+\subsection{A smaller simulator for a given entropy loss}
+The periodic simulator can have exponentially many states in its period. A separate construction controls its size by rounding posterior distributions. This uses a mean-preserving refinement related to channel upgrading \cite{up}. The following bound is uniform in the input word.
+
+\begin{proposition}[Finite refinement]
+Let $d=|\mathcal S|$. For each integer $m\ge1$ there is a simulator satisfying \eqref{eq:sim} with at most $d(m+1)^{d-1}$ rows and, for every fixed start $u$ and word $x^n$,
 \begin{align*}
  0&\le H(Y^n\mid U_0=u,X^n=x^n)\\
- &\quad-\sum_{i=1}^n\E[c(U_{i-1},x_i)\mid u,x^n]\le(n-1)\eta .
+ &\quad-\sum_{i=1}^n H(Y_i\mid U_{i-1},U_0=u,X^n=x^n)
+ \le \frac{(n-1)(d-1)}{m^2\ln 2}.
 \end{align*}
-\end{lemma}
+\end{proposition}
 \begin{proof}
-Expand the entropy starting with $Y_1$. The extra cost of failing to reveal $U_1$ before predicting the remaining outputs is $I(U_1;Y_2^n\mid Y_1,u,x^n)$. Conditional on $U_1$ those outputs can be generated from a state drawn according to $B_{U_1}$ followed by the fixed suffix, by (3). Data processing bounds the extra cost by (5). Continue by induction. There is no release cost after the last output.
+For a posterior $p$ from any state, input, and output of positive probability, choose a largest coordinate $p_j$ and form $p_i/p_j$. Set $w_j=1$. Round the other ratios independently to adjacent grid points in $\{(k/m)^2:0\le k\le m\}$, keeping their means. Put $B_*=w/\sum_iw_i$. Reweight each outcome by $p_j\sum_iw_i$. These weights have mean one, and
+\[
+ \E_{\rm new} B_*(i)=\E\left[p_j\sum_\ell w_\ell\ \frac{w_i}{\sum_\ell w_\ell}\right]
+ =p_i .
+\]
+Thus the new probabilities, multiplied by the probability of the output, define simulator transitions satisfying \eqref{eq:sim}. All point masses belong to the grid.
+
+Write $D$ for relative entropy in bits. Applying $\ln z\le z-1$ and Jensen's inequality gives
+\[
+ (\ln2)\E_{\rm new}D(B_*\Vert p)
+ \le p_j\sum_{i:p_i>0}\frac{\operatorname{Var}(w_i)}{p_i/p_j}
+ \le \frac{d-1}{m^2}.
+\]
+Indeed, for $r=p_i/p_j$ between adjacent squares $\alpha^2,\beta^2$,
+\[
+ \frac{\operatorname{Var}(w_i)}r
+ =\frac{(r-\alpha^2)(\beta^2-r)}r
+ =(\beta-\alpha)^2-\frac{(r-\alpha\beta)^2}{r}
+ \le m^{-2}.
+\]
+A grid point contributes zero variance. Reweighting gives the divergence estimate by expanding it as
+\[
+ p_j\sum_{i:p_i>0}\E\!\left[w_i\ln\frac{w_i}{p_i/p_j}\right]
+ -\E\!\left[p_j\sum_i w_i\ln\!\left(p_j\sum_i w_i\right)\right].
+\]
+The first term is bounded by the variance expression; the second is subtracted and nonnegative.
+
+For the entropy estimate fix the start and word and suppress them from the conditioning. The first split reveals at most $\E_{\rm new}D(B_*\Vert p)$ bits about the next physical state, conditional on the first output. By \eqref{eq:sim} the remaining outputs can be simulated from that state, so data processing yields
+\[
+ 0\le I(U_1;Y_2^n\mid Y_1)\le \frac{d-1}{m^2\ln 2}.
+\]
+Decompose $H(Y^n)$ into $H(Y_1)+H(Y_2^n\mid Y_1,U_1)+I(U_1;Y_2^n\mid Y_1)$. Induct on the suffix, applying the uniform estimate for each possible $U_1$. There are at most $n-1$ terms.
 \end{proof}
 
-\subsection{A finite refinement that preserves the channel}
-\label{sec:grid}
-For each integer $m\ge1$ we construct $B,Q$ with at most $d(m+1)^{d-1}$ rows of $B$ and
-\[
- \eta=(d-1)/(m^2\ln 2).
-\]
-It suffices to represent any posterior row $p$ as the mean of a random grid row $B_*$ with $\E D(B_*\Vert p)\le\eta$. The power of the grid size is related to entropy approximation \cite[Sec.~IV.B]{ss} and channel upgrading \cite{up}. Here preserving the mean exactly will preserve the channel law.
-
-Choose a largest coordinate $j$ and put $u_i=p_i/p_j$. Set $w_j=1$. Independently round each remaining $u_i$ to neighboring points $\alpha^2,\beta^2$ on the grid $\{(k/m)^2:0\le k\le m\}$ with mean $u_i$. Keep grid points fixed. Let $Z_w=\sum_i w_i$. Use all possible normalized rows $w/Z_w$ for all $j$, including the point masses. Tilt the rounding law by $p_jZ_w$, which has mean one. The tilted mean of $B_*=w/Z_w$ is $p$. For positive $u_i$,
-\[
- \frac{\operatorname{Var}(w_i)}{u_i}
- =(\beta-\alpha)^2-\frac{(u_i-\alpha\beta)^2}{u_i}
- \le m^{-2}
-\]
-on an interpolation interval. The variance at grid points is zero. By convexity and $\ln t\le t-1$,
+\section{Applications to unifilar channels}\label{sec:applications}
+In a unifilar channel, $(X,S,Y)$ determines $S'$. Given $S_0,X^n,Y^{i-1}$, the state $S_{i-1}$ is therefore known. For a stationary physical input law generated without feedback as in Theorem 1,
 \begin{align*}
- (\ln 2)\E_{\rm tilt}D(B_*\Vert p)
- &=p_j\sum_{i:u_i>0}\E w_i\ln(w_i/u_i)\\
- &\quad-\E[p_j Z_w\ln(p_j Z_w)]\\
- &\le p_j\sum_{i:u_i>0}\operatorname{Var}(w_i)/u_i
- \le (d-1)/m^2 .
+ H(Y^n\mid X^n,S_0)
+ &=\sum_{i=1}^n H(Y_i\mid X_i,S_{i-1})
+ =nH(Y\mid X,S),\\
+ 0&\le H(Y^n\mid X^n)-H(Y^n\mid X^n,S_0)\le \log|\mathcal S|.
 \end{align*}
-For $w=B_uW_{xy}\one>0$, split $p=B_uW_{xy}/w$ in this way. Set $Q_{xy}(u,u')$ equal to $w$ times the tilted probability of row $u'$. Set impossible branches to zero. The mean identity gives (3), and the divergence estimate gives (5).
+Consequently the lower formula can omit $U$ and use $H(Y\mid V)-H(Y\mid X,S)$. In the upper formula, take $B$ to consist of point masses and $Q=W$. The block entropy loss in Section~\ref{sec:sample} is then zero, so this restriction also suffices for tightness.
 
-\head{Completeness of the outer formula}
-Choose $T$ a queue of $n$ inputs. The backward kernel prepends $x$ to $t'$ and drops its last entry. Choose $V$ a shift register of $n-1$ outputs, empty for $n=1$. Iterate any balanced law (4) from its stationary marginal. Since $R$ is deterministic, $T_0$ prescribes $X_1^n$ before any outputs. The forward pair $(Y_i,U_i)$ has kernel $Q$ given the current $U$ and the prescribed input, even after averaging the new entries at the far end of the queue. At time $n$ the observer holds precisely $Y_1^{n-1}$. Stationarity and Lemma~\ref{lem:release} imply
+\subsection{Fair Ising and fair trapdoor}
+The output is chosen uniformly from the stored bit $S$ and the current input $X$. The next state and one-step noise entropy are
+\[
+\begin{array}{lcc}
+\toprule
+ & S' & H(Y\mid X,S)\\
+\midrule
+ \text{Ising} & X & \Pr(X\ne S)\\
+ \text{Trapdoor} & S+X-Y & \Pr(X\ne S)\\
+\bottomrule
+\end{array}
+\]
+The trapdoor state update uses ordinary integer arithmetic. The stored-one probability under a fixed input $x$ becomes $(p+x)/2$. Thus both channels are indecomposable. The Ising and trapdoor models are described in \cite{bb,ohad,trap}.
+
+\subsection{Ising certificates}
+\sub{Lower bound}
+The input source keeps the history of the last $15$ change indicators. In history $j$ it changes the bit with probability $p_j$. Let $P$ be the history transition matrix and $\pi$ any stationary law. Let $Z_i$ consist of the history and the input bit at time $i$; take $V_i=(Z_{i-24},Y_{i-23}^i)$. Given the newly revealed boundary state $Z_{i-23}$, the later trajectory is independent of the preceding history. Conditioning also on the retained outputs gives \eqref{eq:markov}.
+
+Complement symmetry lets us start with bit zero when evaluating the entropy from each history. For any potential $f$ on histories,
 \begin{align*}
- nJ
- &\le H(Y^n)-H(Y^n\mid U_0,X^n)+(n-1)\eta\\
- &\le M_n+\log d+(n-1)\eta .
+ C
+ &\ge \sum_j \pi_j
+    \big[H(Y_{25}\mid Y_1^{24},Z_0=(j,0))-p_j\big]\\
+ &=\sum_j\pi_j\big[
+ H(Y_{25}\mid Y_1^{24},Z_0=(j,0))-p_j+(Pf)_j-f_j\big]\\
+ &\ge\min_j\big[
+ H(Y_{25}\mid Y_1^{24},Z_0=(j,0))-p_j+(Pf)_j-f_j\big]\\
+ &\ge 0.544415735477.
 \end{align*}
-Indeed, $H(Y\mid V)=H(Y_n\mid Y_1^{n-1})$ in the iterated law. The latter is at most $H(Y^n)/n$ by stationarity. The noise charge is the average of the $n$ identical expected one-step charges. For the second inequality, draw $S_0$ from $B_{U_0}$, then generate $Y^n$ physically. The output depends on $(U_0,X^n)$ only through $(S_0,X^n)$. With the inner construction at $m_n$ this brackets capacity within
+The integer certificate uses $4{,}872$ histories. Rounding down the masses of the two output extensions of a prefix lowers their contribution to conditional entropy. Chords of binary entropy give a further lower bound. For masses $a,b$, monotonicity follows from
 \[
- \boxed{\displaystyle \frac{M_n-m_n+2\log d}{n}+
-                         (1-1/n)\eta.}                            \tag{6}
+ \frac{\partial}{\partial a}
+ \big[(a+b)h_2(a/(a+b))\big]=\log_2((a+b)/a)\ge0
 \]
-Taking $n$ and the grid resolution to infinity proves the theorem. The two registers have $a^n$ and $b^{n-1}$ possible values. The grid size depends only on the number of channel states and the desired entropy accuracy.
+on positive masses, with the endpoints given by continuity.
 
-\section{Examples}
-\subsection{When does revealing the state cost nothing?}
-For a unifilar channel, use $B=I$ and $Q_{xy}=W_{xy}$. Every posterior from a point mass is a point mass given $x,y$. Thus $\eta=0$. No physical state refinement is needed in the converse. Both optimizations now use $I(X,S;Y\mid V)$, with $S=U$ in the upper test.
-
-For a contrasting example, let $Y=X\oplus E$ where the noise is independent of the input and generated by a stationary primitive two-state hidden Markov chain \cite{ge}. Translation gives $H(Y^n|X^n)=H(E^n)$, and fair independent inputs make $Y$ iid uniform. Thus $C=1-h(E)$. Revealing the physical state can underestimate the noise rate. At the extreme, let $Y=S$ and redraw $S'$ independently and fairly. The physical state gives $H(Y|X,S)=0$ although $C=0$. Add a row $(1/2,1/2)$ to the two point masses and send every branch to that row. This realizes (3). The stationary outer table then has $c(U,X)=1$, certifying zero capacity.
-
-\subsection{Binary Ising channel without feedback}
-In the Ising channel \cite{bb}, an independent fair coin selects the current or previous input at each use (Fig.~\ref{selector}). Elishco and Permuter \cite{ohad} determined the capacity with feedback. Here the encoder never observes the outputs.
-
-\begin{figure}[!ht]
-\centering
-\begin{tikzpicture}[thick,>=stealth,font=\small]
-\draw[->] (0,0) node[left] {$X_i$} -- (3,0);
-\fill (.5,0) circle (1.6pt);
-\draw[->] (.5,0) |- (1,-1);
-\draw (1,-1.26) rectangle (2,-.74) node[midway]{Delay};
-\draw[->] (2,-1) -- node[above] {$X_{i-1}$} (3,-1);
-\draw (3,-1.32) rectangle (4.7,.32) node[midway]{Select};
-\draw[->] (3.85,1) node[above]{Fair coin} -- (3.85,.32);
-\draw[->] (4.7,-.5) -- (5.6,-.5) node[right] {$Y_i$};
-\end{tikzpicture}
-\caption{One use of the binary Ising channel. The delay stores one bit.}\label{selector}
-\end{figure}
-
-A repeated bit gives a deterministic output. A change contributes exactly one bit of noise. Both bounds therefore use
+\sub{Upper bound}
+Use a positive predictor $q(y\mid v)$ with $m=19$ past outputs. For every input window $x_0^{m+1}$, the certificate verifies
+\begin{align*}
+ &\E[-\log_2 q(Y_{m+1}\mid Y_1^m)\mid X_0^{m+1}=x_0^{m+1}]
+ -\mathbf1\{x_m\ne x_{m+1}\}\\
+ &\hspace{20mm}{}+f(x_1^{m+1})-f(x_0^m)
+ \le 0.544490548935 .
+\end{align*}
+The conditional expectation uses the physical window law. For a length-$N$ transmission, use uniform predictions for the first $m$ outputs and the test $q$ thereafter. Cross entropy bounds the output entropy. Subtract the expected change count and sum the inequalities. The potentials telescope. For fixed initial bit,
 \[
- J=H(Y\mid V)-\Pr(X_i\ne X_{i-1}).
+ I(X^N;Y^N)\le m+(N-m)\,0.544490548935+\max f-\min f.
 \]
-We use longer histories in existing lower and upper bound methods \cite{mergen}. The endpoints are rounded outwards.
+Divide by $N$ and let $N\to\infty$. Upward log rounding certifies the inequality over all $2^{21}$ windows. The source and the predictor use longer histories in existing lower- and upper-bound methods \cite{mergen,hul}.
+
+\sub{Prediction error}
+Let $p=\Pr(Y_0=1\mid Y_{-\infty}^{-1})$ and $q_0=q(1\mid Y_{-19}^{-1})$. For the certified stationary input, or any stationary input attaining $C$, stationary averaging cancels the potential, and
+\begin{align*}
+ \E D_2(p\Vert q_0)
+ &=\E[-\log_2 q(Y_0\mid Y_{-19}^{-1})]-h(Y)\\
+ &\le 0.54450-\big[h(Y)-\Pr(X_0\ne X_{-1})\big]\\
+ &\le 0.54450-0.54441 .
+\end{align*}
+Here $D_2$ is Bernoulli divergence in bits. Pinsker's inequality gives $\sqrt{\E(p-q_0)^2}<0.0056$.
+
+\Needspace{8\baselineskip}
+\subsection{Trapdoor certificates}
+\sub{Lower bound}
+The input source uses a variable-length suffix of its past inputs to choose the next bit. Let $Z_i=(A_i,S_i)$ and $V_i=(Z_{i-27},Y_{i-26}^i)$. The same boundary argument as for Ising gives \eqref{eq:markov}, and
+\[
+ C\ge H(Y_{28}\mid Z_0,Y_1^{27})-\Pr(X_1\ne S_0)\ge0.57495366 .
+\]
+The certificate uses a reduced chain of $13{,}668$ joint states. After five outputs it groups identical posterior laws of $Z_5$, leaving $193{,}154$ rows and $22$ further conditioning outputs. Lower entropy chords and explicit stationary-residual and rounding allowances give the reported lower endpoint under binary64 round-to-nearest with contraction disabled.
+
+\sub{An upper bound using future outputs}
+Let $V$ contain the last $k$ outputs of a stationary open-loop process. A positive predictor $q(y\mid v)$, iterated with its window shifted after each output, assigns law $q_v$ to the next $\ell$ outputs. Give each such output string a real score $F_v$. Define
+\[
+ d_v(s,x)=
+ \frac{\displaystyle\min_{x_2^\ell}\E_{s,x,x_2^\ell}F_v
+       -\ln \E_{q_v}e^{F_v}}{\ell\ln 2},
+\]
+where the first expectation uses the physical channel with the prescribed start and input word.
+
+\begin{theorem}[Continuation bound]
+The output entropy rate satisfies
+\[
+ h(Y)\le\E[-\log_2 q(Y_1\mid V)-d_V(S_0,X_1)] .
+\]
+\end{theorem}
+\begin{proof}
+Let $P$ be the law of $Y_1^\ell$ given the entire output past. It is a mixture of physical laws for fixed starts and input words. Comparing $P$ to the distribution proportional to $q_V e^{F_V}$ gives
+\begin{align*}
+ (\ln 2)D(P\Vert q_V)
+ &\ge \E_P F_V-\ln\E_{q_V}e^{F_V}\\
+ &\ge \ell\ln 2\,\E[d_V(S_0,X_1)\mid Y_{-\infty}^0].
+\end{align*}
+On averaging, the chain rule and stationarity give
+\[
+ \E D(P\Vert q_V)
+ =\ell\big(\E[-\log_2 q(Y_1\mid V)]-h(Y)\big).
+\]
+Combine the two inequalities.
+\end{proof}
+
+For a fixed start $s$ and input window $x_1^k a$, take the expectation under the physical channel. If for every such choice,
+\begin{align*}
+ \E\big[&-\log_2 q(Y_{k+1}\mid Y_1^k)-\mathbf1\{S_k\ne a\}
+             -d_{Y_1^k}(S_k,a)\\
+        &+f(S_1,x_2^k a)-f(s,x_1^k)\big]\le b,
+\end{align*}
+then $C\le b$. Under a stationary input the potential cancels in expectation. The theorem bounds the output entropy rate and unifilarity gives the noise entropy rate. The stationary sources in the proof of Theorem 1 approach capacity.
+
+For $|F_v|\le1/16$, the exponential series and $\ln t\le t-1$ give $\ln\E_{q_v} e^{F_v}\le \E_{q_v}[F_v+(8/15)F_v^2]$, permitting a directed certificate. The order-$17$ test uses 447 scores of length nine and checks $196{,}608$ state-action inequalities after using bit symmetry and equality of the two mixed-ball transitions.
+
+\sub{Strict improvement at the same predictor order}
+At order $15$, maximize
+\[
+ H(Y_{16}\mid Y_1^{15})-\Pr(S_{15}\ne X_{16})
+\]
+over laws of $(S_0,X_1^{16})$ satisfying $(S_0,X_1^{15})\eqd(S_1,X_2^{16})$, with the states and outputs generated by the physical channel. The ordinary window test takes this maximum as an upper bound. A feasible law gives a lower bound on the maximum, while a separate continuation certificate gives an upper bound on capacity:
+\[
+ \boxed{C\le 0.574964718<0.574964791
+ \le \text{ordinary order-15 window maximum}.}
+\]
+Thus the strict gain persists after optimizing the ordinary test at that order.
+
 \begin{table}[!ht]
-\caption{Ising capacity bounds in bits per use}\label{tab:bracket}
 \centering
-\begin{tabular}{@{}lrr@{}}\toprule
-Source & Lower & Upper\\\midrule
-Mergen \cite{mergen} &0.54411&0.54482\\
-Moki and Julio, as reported in \cite{mergen}&0.54431&0.54458\\
-This work &0.54441&0.54450\\\bottomrule
+\caption{Capacity bounds without feedback, in bits per use. Endpoints rounded outward.}
+\begin{tabular}{lcc}
+\toprule
+Channel & Lower & Upper\\
+\midrule
+Binary Ising & $0.54441$ & $0.54450$\\
+Fair trapdoor & $0.57495366$ & $0.57496354$\\
+\bottomrule
 \end{tabular}
 \end{table}
 
-\head{Lower certificate}
-Let $A_i$ be the history of the last 15 input changes and $Z_i=(A_i,X_i)$. In history $j$ the bit changes with probability $p_j$ and the history shifts accordingly. Let $P$ be the history transition matrix and $\pi$ a stationary law. Pair it with a fair independent bit. Use the unifilar inner test with
-\[
- V_i=(Z_{i-24},Y_{i-23}^{i}).
-\]
-Given $Z_{i-23}$, earlier observations give no information about the subsequent trajectory. The updated window keeps this state and every subsequent output. This gives \eqref{suff}. By bit symmetry set $b_j=H(Y_{25}|Y_1^{24},Z_0=(j,0))$. For every vector $v$,
-\[
- C\ge\sum_j\pi_j(b_j-p_j)
- \ge\min_j\{b_j-p_j+(Pv)_j-v_j\}.
-\]
-The last inequality holds for any vector $v$ because $\pi P=\pi$. We use 4,872 histories. Rounding word probabilities down and replacing binary entropy by chords gives a lower bound of $0.54441$. This rounding is valid because $(a+b)h_2(a/(a+b))$ increases in each mass.
 
-\head{Upper certificate}
-Use an order-$m$ output predictor $q$, with $m=19$. On an input word $x=x_0^{m+1}$ define
-\begin{align*}
- g(x)&=\E[-\log q(Y_{m+1}\mid Y_1^m)\mid x]\\
- &\quad-\mathbf1\{x_m\ne x_{m+1}\},\\
- B_f&=\max_x\{g(x)+f(x_1^{m+1})-f(x_0^m)\}.
-\end{align*}
-Then $C\le B_f$. Indeed, bound $H(Y^N)$ by the cross entropy using $m$ initial fair bits followed by $q$. Subtract the expected number of changes, dropping the first $m$ charges. The potential telescopes on every word, leaving at most $m+(N-m)B_f+\max f-\min f$. Divide by $N$ and apply Fano's inequality. To see the connection with (4), take $B=I$, the length-$(m+1)$ backward queue and the length-$m$ output register. Under any balanced outer law, $(U_0,T_0)$ specifies $x_0^{m+1}$. Conditional on these bits the next $m+1$ outputs follow the physical law. Also $(U_1,T_1)$ starts with $x_1^{m+1}$, so the input prefix and suffix in $B_f$ have the same marginal. Bounding the final predictive entropy by cross entropy gives $J\le\E g(X_0^{m+1})\le B_f$ even for this relaxed table. Each expectation averages uniformly over the free output coordinates at changes. Rounding log losses upward gives $B_f\le 0.54450$ over all $2^{21}$ input words.
 
-The accompanying files contain the input probabilities, predictor, potentials and reproducible checks of both bounds.
+\input{exact-channels}
 
-\head{What the gap measures}
-For any stationary input write $\mathcal I=h(Y)-\Pr(X_0\ne X_{-1})$. Let $p$ be the conditional probability of $Y_0=1$ given the entire output past and $q_0=q(1|Y_{-19}^{-1})$. Stationarity cancels the potential. Cross entropy minus entropy rate therefore gives
-\[
- \E D_2(p\Vert q_0)=\E g(X_{-20}^0)-\mathcal I
- \le B_f-\mathcal I ,
-\]
-where $D_2$ is Bernoulli divergence in bits. For the input above or any stationary optimizer, Pinsker's inequality yields
-\[
- \boxed{\sqrt{\E(p-q_0)^2}<0.0056.}
-\]
-Thus a converse designed for every code also gives an average prediction guarantee under the unknown optimal law.
+\section{Discussion}\label{sec:discussion}
+The two formulas characterize capacity with finite memories of unrestricted size. In the achievability proof, the memories may retain entire prefixes. In the converse, the input queue can contain the entire next word. The periodic simulator simplifies the convergence proof. For a simulator of specified size, the grid construction provides a separate bound on the entropy loss.
+
+The fair trapdoor interval is about 70\% narrower than the benchmark from \cite{mj,mt}, which ranges from $0.57493196$ to $0.57496500$. The order-$15$ comparison isolates the gain from testing future outputs at a fixed predictor order. The proofs give no fixed memory size that attains either capacity.
 
 \section*{Acknowledgment}
-OpenAI ChatGPT and Codex assisted with mathematical derivations, proof checking, literature comparisons and drafting. They also generated the numerical search and verification code for the Ising bounds.
-\begin{thebibliography}{10}
-\bibitem{bbt} D. Blackwell, L. Breiman and A. J. Thomasian, \href{https://doi.org/10.1214/aoms/1177706452}{Proof of Shannon's transmission theorem for finite-state indecomposable channels}, Ann. Math. Statist. 29, 1209--1220, 1958.
-\bibitem{gall} R. G. Gallager, \emph{Information Theory and Reliable Communication}, Wiley, 1968, Section 4.6.
-\bibitem{ss} F. Salek and G. Smith, \href{https://arxiv.org/abs/2612.20853}{A single-letter characterization of the broadcast channel capacity region}, preprint, 2026, Theorem 2 and Section IV.B.
-\bibitem{birch} J. J. Birch, Approximations for the entropy for functions of Markov chains, Ann. Math. Statist. 33, 930--938, 1962.
-\bibitem{hul} B. Huleihel, O. Sabag, H. H. Permuter, N. Kashyap and S. Shamai (Shitz), \href{https://arxiv.org/abs/1911.02113}{Computable upper bounds on the capacity of finite-state channels}, IEEE Trans. Inf. Theory 67, 5674--5692, 2021.
-\bibitem{up} O. Ordentlich and I. Tal, \href{https://arxiv.org/abs/2004.00869}{An upgrading algorithm with optimal power law}.
-\bibitem{bb} T. Berger and F. Bonomi, Capacity and zero-error capacity of Ising channels, IEEE Trans. Inf. Theory 36, 173--180, 1990.
-\bibitem{ohad} O. Elishco and H. H. Permuter, \href{https://arxiv.org/abs/1205.4674}{Capacity and coding for the Ising channel with feedback}, IEEE Trans. Inf. Theory 60, 5138--5149, 2014.
-\bibitem{ge} B. M. Hochwald and P. R. Jelenkovi\'c, \href{https://www.ee.columbia.edu/~predrag/mypub/gilbertElliot99.pdf}{State learning and mixing in entropy of hidden Markov processes and the Gilbert--Elliott channel}, IEEE Trans. Inf. Theory, 1999.
+OpenAI ChatGPT and Codex assisted with mathematical derivations, proof checking, literature comparisons, drafting and numerical code.
 
-\bibitem{mergen} G. Mergen, \href{https://www.gokhanmergen.com/agentic-information-theory/papers/ising-channel-capacity-bracket.html}{Bounds on the capacity of the Ising channel without feedback}, Agentic Information Theory, online preprint, Dec. 2026.
-\end{thebibliography}
+\begingroup\small\begin{thebibliography}{16}
+\bibitem{bbt} D. Blackwell, L. Breiman and A. J. Thomasian,
+\textit{Proof of Shannon's transmission theorem for finite-state indecomposable channels},
+Ann. Math. Statist., vol.~29, pp.~1209--1220, 1958.
+\bibitem{gall} R. G. Gallager, \textit{Information Theory and Reliable Communication}. Wiley, 1968, Sec.~4.6.
+\bibitem{birch} J. J. Birch, \textit{Approximations for the entropy for functions of Markov chains}, Ann. Math. Statist., vol.~33, pp.~930--938, 1962.
+\bibitem{ss} F. Salek and G. Smith, \href{https://arxiv.org/abs/2612.20853}{A single-letter characterization of the broadcast channel capacity region}, preprint, 2026.
+\bibitem{hul} B. Huleihel, O. Sabag, H. H. Permuter, N. Kashyap and S. Shamai (Shitz), \textit{Computable upper bounds on the capacity of finite-state channels}, IEEE Trans. Inf. Theory, vol.~67, pp.~5674--5692, 2021.
+\bibitem{up} O. Ordentlich and I. Tal, \href{https://arxiv.org/abs/2004.00869}{An upgrading algorithm with optimal power law}.
+\bibitem{bb} T. Berger and F. Bonomi, \textit{Capacity and zero-error capacity of Ising channels}, IEEE Trans. Inf. Theory, vol.~36, pp.~173--180, 1990.
+\bibitem{ohad} O. Elishco and H. H. Permuter, \textit{Capacity and coding for the Ising channel with feedback}, IEEE Trans. Inf. Theory, vol.~60, pp.~5138--5149, 2014.
+\bibitem{trap} H. H. Permuter, P. Cuff, B. Van Roy and T. Weissman, \textit{Capacity of the trapdoor channel with feedback}, IEEE Trans. Inf. Theory, vol.~54, pp.~3150--3165, 2008.
+\bibitem{mergen} G. Mergen, \href{https://www.gokhanmergen.com/agentic-information-theory/papers/ising-channel-capacity-bracket.html}{Bounds on the capacity of the Ising channel without feedback}, Agentic Information Theory, 2026.
+\bibitem{mj} Moki and Julio, \href{https://doi.org/10.5281/zenodo.24443961}{Certified trapdoor channel}, numerical certificates, 2026.
+\bibitem{mt} G. Mergen, \href{https://www.gokhanmergen.com/agentic-information-theory/papers/trapdoor-capacity-certified-bracket-review.html}{Certified bounds on the capacity of the trapdoor channel without feedback}, numerical review, Agentic Information Theory, 2026.
+
+\bibitem{rllbibo} O. Sabag, H. H. Permuter and N. Kashyap,
+\href{https://arxiv.org/abs/1701.06174}{Feedback capacity and coding for the BIBO channel with a no-repeated-ones input constraint},
+IEEE Trans. Inf. Theory, 2018.
+\bibitem{nost} E. Shemuel, O. Sabag and H. H. Permuter,
+\href{https://arxiv.org/abs/2107.07164}{The feedback capacity of noisy output is the state (NOST) channels},
+IEEE Trans. Inf. Theory, vol.~68, pp.~5044--5059, 2022.
+\bibitem{fbdual} B. Huleihel, O. Sabag, Z. Aharoni and H. H. Permuter,
+\href{https://arxiv.org/abs/2401.05102}{The duality upper bound for finite-state channels with feedback}.
+\bibitem{zcw} X. Zhang, J. Chen and G. Wang,
+\href{https://arxiv.org/abs/2603.08886}{Feedback does not increase the capacity of approximately memoryless surjective POST channels},
+preprint, 2026.
+\end{thebibliography}\endgroup
 \end{document}
