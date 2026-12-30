@@ -4,7 +4,7 @@
 Ben-Gurion University of the Negev  
 Preliminary version · 29 December 2026 · Work in progress
 
-[Read the paper](Single-Letter-Bounds-for-Finite-State-Channels-Without-Feedback.pdf) · [Download LaTeX, code, and certificates](https://github.com/eitanspi/finite-state-channels-without-feedback/archive/refs/heads/main.zip)
+[Project page](https://eitanspi.github.io/finite-state-channels-without-feedback/) · [Read the paper](Single-Letter-Bounds-for-Finite-State-Channels-Without-Feedback.pdf) · [Download LaTeX, code, and certificates](https://github.com/eitanspi/finite-state-channels-without-feedback/archive/refs/heads/main.zip)
 
 ## Abstract
 

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Single-Letter Bounds for Finite-State Channels Without Feedback</title>
+  <meta name="description" content="Eitan Spivak and Haim H. Permuter on finite-state channel capacity without feedback, with certified Ising and trapdoor bounds and exact capacities for constrained Z and noisy POST channels.">
+  <meta name="citation_title" content="Single-Letter Bounds for Finite-State Channels Without Feedback">
+  <meta name="citation_author" content="Spivak, Eitan">
+  <meta name="citation_author" content="Permuter, Haim H.">
+  <meta name="citation_publication_date" content="2026/12/29">
+  <meta name="citation_doi" content="10.5281/zenodo.25757426">
+  <meta name="citation_pdf_url" content="https://eitanspi.github.io/finite-state-channels-without-feedback/paper.pdf">
+  <link rel="canonical" href="https://eitanspi.github.io/finite-state-channels-without-feedback/">
+  <style>
+    :root { color-scheme: light; --paper: #f8f7f2; --ink: #182b28; --muted: #4b5e59; --accent: #14584a; --line: #c9d3cc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1.125rem/1.62 Georgia, serif; }
+    main { max-width: 56rem; margin: auto; padding: clamp(2.4rem, 8vw, 6rem) clamp(1.2rem, 5vw, 3rem) 3.5rem; }
+    header { border-top: 4px solid var(--accent); padding-top: 1.6rem; }
+    h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+    h1 { font-size: clamp(2.1rem, 5.8vw, 4.1rem); font-weight: 500; letter-spacing: -.045em; margin: 0 0 1.15rem; }
+    h2 { font-size: clamp(1.65rem, 3vw, 2.05rem); margin: 0 0 .8rem; }
+    h3 { font-size: 1.2rem; margin: 0 0 .35rem; }
+    p { margin: 0 0 .9rem; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .authors { font-weight: bold; margin-bottom: .15rem; }
+    .affiliation, .version, .units, footer { color: var(--muted); font: .95rem/1.55 system-ui, sans-serif; }
+    .version { margin-top: .6rem; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.25rem; margin-top: 1.35rem; font: 600 .95rem/1.5 system-ui, sans-serif; }
+    .primary { display: inline-block; background: var(--accent); color: white; padding: .6rem 1rem; text-decoration: none; border-radius: .2rem; }
+    .primary:hover { text-decoration: underline; }
+    section { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.55rem; }
+    .results { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem 1.8rem; }
+    .results li { border-top: 1px solid var(--line); padding-top: .8rem; }
+    .results p { margin-bottom: 0; }
+    .number { font-variant-numeric: tabular-nums; }
+    footer { border-top: 1px solid var(--line); margin-top: 2.35rem; padding-top: 1rem; }
+    @media (max-width: 40rem) { .results { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <article>
+    <header>
+      <h1>Single-Letter Bounds for Finite-State Channels Without Feedback</h1>
+      <p class="authors">Eitan Spivak and Haim H. Permuter</p>
+      <p class="affiliation">Ben-Gurion University of the Negev</p>
+      <p class="version">Preliminary version · <time datetime="2026-12-29">29 December 2026</time> · Work in progress</p>
+      <nav aria-label="Paper and supplementary materials">
+        <a class="primary" href="paper.pdf">Read the paper (PDF)</a>
+        <a href="https://doi.org/10.5281/zenodo.25757426">Zenodo v2</a>
+        <a href="https://github.com/eitanspi/finite-state-channels-without-feedback">Source and certificates</a>
+      </nav>
+    </header>
+
+    <section aria-labelledby="abstract">
+      <h2 id="abstract">Abstract</h2>
+      <p>We give two one-transition characterizations of the capacity of indecomposable finite-state channels without feedback. One optimizes over autonomous input sources. The other minimizes a maximum over stationary transition laws. A periodic simulator proves tightness of the converse by sampling a physical state once per block. The optimizations allow arbitrarily large finite memories.</p>
+      <p>We obtain 0.54441 ≤ <i>C</i> ≤ 0.54450 for the binary Ising channel and 0.57495366 ≤ <i>C</i> ≤ 0.57496354 for the fair trapdoor channel. For trapdoor, a test on nine future outputs strictly improves the ordinary window bound at fixed order. We also obtain exact no-feedback capacities for the no-consecutive-ones Z-channel up to erasure probability 1/2 and for a fair-selector noisy POST family. A finite-window test proves a strict feedback gain for the constrained Z-channel above 1/2 and below 1.</p>
+    </section>
+
+    <section aria-labelledby="results">
+      <h2 id="results">Main results</h2>
+      <p>For indecomposable finite-state channels without feedback, the two characterizations give capacity as a supremum over finite source constructions and as an infimum over finite converse tests. Each auxiliary alphabet is finite for a given choice, and the optimizations allow the sizes to grow.</p>
+      <p class="units">Rates are in bits per channel use.</p>
+      <ul class="results">
+        <li>
+          <h3>Binary Ising channel without feedback</h3>
+          <p class="number">0.544415735477 ≤ <i>C</i> ≤ 0.544490548935.</p>
+          <p>The upper certificate uses the last 19 outputs.</p>
+        </li>
+        <li>
+          <h3>Fair trapdoor channel without feedback</h3>
+          <p class="number">0.57495366 ≤ <i>C</i> ≤ 0.57496354.</p>
+          <p>Nine future outputs tighten the upper bound at a fixed window length.</p>
+        </li>
+        <li>
+          <h3>Z-channel with no consecutive ones</h3>
+          <p>At erasure probability 1/2, the exact no-feedback capacity is log<sub>2</sub>((1 + √2)/2). The paper also gives the capacity below 1/2 and proves a strict feedback gain between 1/2 and 1.</p>
+        </li>
+        <li>
+          <h3>Fair-selector noisy POST channel</h3>
+          <p>The paper gives an exact capacity formula with and without feedback. A two-state autonomous source attains the rate.</p>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      Eitan Spivak and Haim H. Permuter, <cite>Single-Letter Bounds for Finite-State Channels Without Feedback</cite>.
+      <a href="https://doi.org/10.5281/zenodo.25757426">DOI 10.5281/zenodo.25757426</a>
+    </footer>
+  </article>
+</main>
+</body>
+</html>
