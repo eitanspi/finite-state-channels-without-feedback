@@ -1,10 +1,27 @@
 # Single-Letter Bounds for Finite-State Channels Without Feedback
 
-**Eitan Spivak and Haim H. Permuter**  
-Ben-Gurion University of the Negev  
+**Eitan Spivak and Haim H. Permuter** · Ben-Gurion University of the Negev  
 Preliminary version · 29 December 2026 · Work in progress
 
-[Project page](https://eitanspi.github.io/finite-state-channels-without-feedback/) · [Read the paper](Single-Letter-Bounds-for-Finite-State-Channels-Without-Feedback.pdf) · [Download LaTeX, code, and certificates](https://github.com/eitanspi/finite-state-channels-without-feedback/archive/refs/heads/main.zip)
+[Read the paper](https://eitanspi.github.io/finite-state-channels-without-feedback/paper.pdf) · [Project page](https://eitanspi.github.io/finite-state-channels-without-feedback/) · [DOI 10.5281/zenodo.25757426](https://doi.org/10.5281/zenodo.25757426) · [Code and certificates](anc/)
+
+## Exact capacity at low noise
+
+**[Exact Capacity of the Low-Noise Ising Channel Without Feedback](https://eitanspi.github.io/finite-state-channels-without-feedback/ising-exact/)**  
+Eitan Spivak and Haim H. Permuter · 31 December 2026
+
+For the binary Ising channel, the output copies the previous input with probability *p* and the current input otherwise. For **0 ≤ p ≤ 0.147**, the no-feedback capacity equals the base-two logarithm of the spectral radius of a scalar transfer operator.
+
+[Read the low-noise paper](https://eitanspi.github.io/finite-state-channels-without-feedback/ising-exact/paper.pdf) · [DOI 10.5281/zenodo.25823675](https://doi.org/10.5281/zenodo.25823675) · [LaTeX source](docs/ising-exact/main.tex)
+
+## Capacity bounds and exact examples
+
+| Channel | No-feedback result in the bounds paper |
+| --- | --- |
+| Binary Ising, *p* = 1/2 | 0.54441 ≤ C ≤ 0.54450 bits per use |
+| Fair trapdoor | 0.57495366 ≤ C ≤ 0.57496354 bits per use |
+| Z-channel with no consecutive ones | Exact capacity up to erasure probability 1/2, with a strict feedback gain above 1/2 and below 1 |
+| Fair-selector noisy POST | A two-state autonomous source achieves capacity |
 
 ## Abstract
 
@@ -14,12 +31,8 @@ We obtain certified intervals for the binary Ising and fair trapdoor channels. F
 
 ## Reproduction
 
-Extract the source archive and run pdflatex on main.tex twice. The archive includes the ancillary files for the numerical bounds and exact-arithmetic checks for noisy POST in anc/.
-
-## Related preprint
-
-[Exact Capacity of the Low-Noise Ising Channel Without Feedback](https://eitanspi.github.io/finite-state-channels-without-feedback/ising-exact/) — Eitan Spivak and Haim H. Permuter, 31 December 2026.
+[Download the repository](https://github.com/eitanspi/finite-state-channels-without-feedback/archive/refs/heads/main.zip) and run `pdflatex main.tex` twice from the extracted folder. The [reproduction notes](anc/README.txt) accompany the numerical certificates and exact-arithmetic checks.
 
 ## Citation
 
-Eitan Spivak and Haim H. Permuter. “Single-Letter Bounds for Finite-State Channels Without Feedback.” Preprint, December 2026.
+Use the DOI matching the result you cite. [BibTeX for both papers](papers.bib) is available alongside the source.
