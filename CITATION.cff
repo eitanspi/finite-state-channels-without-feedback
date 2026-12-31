@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Cite this record for the finite-state bounds paper. For the low-noise Ising paper, use DOI 10.5281/zenodo.25823675."
+title: "Single-Letter Bounds for Finite-State Channels Without Feedback"
+authors:
+  - family-names: Spivak
+    given-names: Eitan
+  - family-names: Permuter
+    given-names: Haim H.
+repository-code: "https://github.com/eitanspi/finite-state-channels-without-feedback"
+preferred-citation:
+  type: unpublished
+  title: "Single-Letter Bounds for Finite-State Channels Without Feedback"
+  authors:
+    - family-names: Spivak
+      given-names: Eitan
+    - family-names: Permuter
+      given-names: Haim H.
+  doi: "10.5281/zenodo.25757426"
+  year: 2026
+  month: 12
+  notes: "Research preprint"
+  url: "https://eitanspi.github.io/finite-state-channels-without-feedback/"
