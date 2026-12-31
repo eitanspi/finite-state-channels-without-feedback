@@ -16,6 +16,10 @@ We obtain certified intervals for the binary Ising and fair trapdoor channels. F
 
 Extract the source archive and run pdflatex on main.tex twice. The archive includes the ancillary files for the numerical bounds and exact-arithmetic checks for noisy POST in anc/.
 
+## Related preprint
+
+[Exact Capacity of the Low-Noise Ising Channel Without Feedback](https://eitanspi.github.io/finite-state-channels-without-feedback/ising-exact/) — Eitan Spivak, 31 December 2026.
+
 ## Citation
 
 Eitan Spivak and Haim H. Permuter. “Single-Letter Bounds for Finite-State Channels Without Feedback.” Preprint, December 2026.

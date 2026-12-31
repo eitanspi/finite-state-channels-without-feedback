@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exact Capacity of the Low-Noise Ising Channel Without Feedback</title>
+<meta name="description" content="Eitan Spivak proves an exact capacity formula for the low-noise binary Ising channel without feedback for 0 ≤ p ≤ 0.147 using a scalar transfer operator.">
+<meta name="citation_title" content="Exact Capacity of the Low-Noise Ising Channel Without Feedback">
+<meta name="citation_author" content="Spivak, Eitan">
+<meta name="citation_publication_date" content="2026/12/31">
+<meta name="citation_pdf_url" content="https://eitanspi.github.io/finite-state-channels-without-feedback/ising-exact/paper.pdf">
+<link rel="canonical" href="https://eitanspi.github.io/finite-state-channels-without-feedback/ising-exact/">
+<style>
+  :root { color-scheme: light; --paper: #f8f7f2; --ink: #182b28; --muted: #4b5e59; --accent: #14584a; --line: #c9d3cc; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.125rem/1.62 Georgia, serif; }
+  main { max-width: 50rem; margin: auto; padding: clamp(2.4rem, 8vw, 6rem) clamp(1.25rem, 6vw, 3rem) 3rem; }
+  header { border-top: 4px solid var(--accent); padding-top: 1.6rem; }
+  h1, h2 { line-height: 1.14; text-wrap: balance; }
+  h1 { font-size: clamp(2.1rem, 6vw, 3.8rem); font-weight: 500; letter-spacing: -.041em; margin: 0 0 1.15rem; }
+  h2 { font-size: clamp(1.55rem, 3vw, 2rem); margin: 0 0 .7rem; }
+  p { margin: 0 0 .85rem; }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .author { font-weight: 700; margin-bottom: .1rem; }
+  .meta, nav, footer { font: .95rem/1.55 system-ui, sans-serif; color: var(--muted); }
+  nav { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.25rem; margin-top: 1.3rem; }
+  .primary { background: var(--accent); color: white; padding: .55rem 1rem; border-radius: .2rem; text-decoration: none; font-weight: 650; }
+  .primary:hover { text-decoration: underline; }
+  section { border-top: 1px solid var(--line); margin-top: 1.8rem; padding-top: 1.45rem; }
+  .result { font-size: clamp(1.2rem, 2.4vw, 1.5rem); line-height: 1.4; }
+  li { margin-bottom: .5rem; }
+  footer { border-top: 1px solid var(--line); margin-top: 2.3rem; padding-top: 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <article>
+    <header>
+      <h1>Exact Capacity of the Low-Noise Ising Channel Without Feedback</h1>
+      <p class="author">Eitan Spivak</p>
+      <p class="meta">Ben-Gurion University of the Negev<br>Preprint · <time datetime="2026-12-31">31 December 2026</time></p>
+      <nav aria-label="Paper files">
+        <a class="primary" href="paper.pdf">Read the paper (PDF)</a>
+        <a href="https://github.com/eitanspi/finite-state-channels-without-feedback/tree/main/docs/ising-exact">Source and revision history</a>
+      </nav>
+    </header>
+    <section aria-labelledby="abstract">
+      <h2 id="abstract">Abstract</h2>
+      <p>We determine the no-feedback capacity of the binary Ising channel when the probability <i>p</i> of outputting the previous input is at most 0.147. The capacity is the base-two logarithm of the spectral radius of an explicit positive operator on functions of one real variable. The same expression upper-bounds capacity for every 0 ≤ <i>p</i> &lt; 1/2. The converse follows from a scalar inverse recursion that expresses the conditional noise entropy as the expectation of an output-only cost. For achievability, we invert the resulting Gibbs output law and prove that the candidate input masses are positive at every block length. We also give an equality criterion in terms of the stationary Gibbs output and extend the low-noise argument to channels with finite input memory.</p>
+    </section>
+    <section aria-labelledby="results">
+      <h2 id="results">Main result</h2>
+      <p class="result"><i>C</i>(<i>p</i>) = log<sub>2</sub> λ(<i>p</i>) for 0 ≤ <i>p</i> ≤ 0.147.</p>
+      <p>Here λ(<i>p</i>) is the spectral radius of the transfer operator in the paper. The positivity proof works at every block length. The paper also gives a stationary criterion for equality with the operator bound and a low-noise extension to finite input memory.</p>
+    </section>
+    <footer>Related work: <a href="../">Single-Letter Bounds for Finite-State Channels Without Feedback</a>.</footer>
+  </article>
+</main>
+</body>
+</html>

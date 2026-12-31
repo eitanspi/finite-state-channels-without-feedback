@@ -1,0 +1,327 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm,mathtools,tikz,balance}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks,pdftitle={Exact Capacity of the Low-Noise Ising Channel Without Feedback},pdfauthor={Eitan Spivak}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\given}{\mid}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\begin{document}
+\title{Exact Capacity of the Low-Noise Ising Channel\\Without Feedback}
+\author{\IEEEauthorblockN{Eitan Spivak}
+\IEEEauthorblockA{Ben-Gurion University of the Negev\\
+\href{mailto:eitansp@post.bgu.ac.il}{eitansp@post.bgu.ac.il}\\
+\textit{Preprint, December 31, 2026}}}
+\maketitle
+
+\begin{abstract}
+We determine the no-feedback capacity of the binary Ising channel when the probability $p$ of outputting the previous input is at most $0.147$. The capacity is the base-two logarithm of the spectral radius of an explicit positive operator on functions of one real variable. The same expression upper-bounds capacity for every $0\le p<1/2$. The converse follows from a scalar inverse recursion that expresses the conditional noise entropy as the expectation of an output-only cost. For achievability, we invert the resulting Gibbs output law and prove that the candidate input masses are positive at every block length. We also give an equality criterion in terms of the stationary Gibbs output and extend the low-noise argument to channels with finite input memory.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Ising channel, finite-state channels, channels without feedback, transfer operator, channel capacity.
+\end{IEEEkeywords}
+
+\section{Introduction}
+The binary Ising channel outputs the current input or the preceding input, selected by an independent coin. The fair-selector model was studied by Berger and Bonomi \cite{bb}. Sharov and Roth \cite{sr} gave bounds without feedback for the generalized channel. Finite-window certificates for the fair case appear in \cite{mj,sp}. Here we determine the capacity on a low-noise interval.
+
+\textit{Main contribution.} For each word length, the inverse of the channel admits a one-step representation. The block partition function becomes a power of a positive operator. A bound on the logarithmic derivative of the inverse iterates makes the optimizing output law feasible at every block length for $0\le p\le 0.147$. The finite-matrix optimization behind the output law is classical \cite{muroga,lutz}. The steps specific to this channel are the scalar recursion and the positivity proof uniform in block length.
+
+\section{Channel Model and Main Result}
+Let $X_i,Y_i\in\{-1,1\}$ and fix the known initial bit $X_0=x_0$. The encoder selects its word before transmission. With $q=1-p$, the independent selector at use $i$ gives
+\begin{equation}
+Y_i=\begin{cases}X_i,&\text{with probability }q,\\
+X_{i-1},&\text{with probability }p.
+\end{cases}
+\label{eq:channel}
+\end{equation}
+Set $h=h_2(p)$ in bits. Equal inputs give deterministic output. A change gives entropy $h$. Hence
+\begin{equation}
+H(Y^n\given X^n=x^n)=h\sum_{i=1}^n\one\{x_i\ne x_{i-1}\}.
+\label{eq:noise}
+\end{equation}
+The channel state is the previous input. It forgets its start after one use, so the indecomposable-channel formula \cite{bbt} gives
+\begin{equation}
+C(p)=\lim_{n\to\infty}\frac1n\max_{P_{X^n}} I(X^n;Y^n).
+\label{eq:capacity}
+\end{equation}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[>=Stealth, node distance=14mm,
+box/.style={draw,minimum height=6.5mm,inner xsep=5pt}]
+\node[box] (select) {Selector};
+\node[box,below=6mm of select] (delay) {Delay};
+\draw[->] ([xshift=-16mm]select.west) node[left]{$X_i$} -- (select);
+\draw[->] (select) -- ([xshift=16mm]select.east) node[right]{$Y_i$};
+\draw[->] ([xshift=-7mm]select.west) |- (delay.west);
+\draw[->] (delay.north) -- node[right]{$X_{i-1}$} (select.south);
+\end{tikzpicture}
+\caption{Ising channel. A fresh coin selects the current input with probability $1-p$ and the stored input with probability $p$.}
+\end{figure}
+
+For $0\le p<1/2$, put $U=(1-2p)^{-1}$. On continuous functions on $[-U,U]$, define
+\begin{equation}
+(\mathcal L f)(u)=\sum_{y=\pm1}
+2^{-\frac{h}{2q}(1-yu)} f\!\left(\frac{y-pu}{q}\right).
+\label{eq:operator}
+\end{equation}
+
+\begin{theorem}[Capacity at low noise]\label{thm:main}
+Let $\lambda(p)$ be the spectral radius of \eqref{eq:operator}. Then
+\[
+\boxed{\begin{aligned}
+ C(p)&\le\log_2\lambda(p), &&0\le p<1/2,\\
+ C(p)&=\log_2\lambda(p),  &&0\le p\le 0.147.
+\end{aligned}}
+\]
+For $0\le p\le 0.147$, the optimizing output law of every finite block has a strictly positive input preimage.
+\end{theorem}
+
+\section{Proof of the Operator Bound}
+\textit{Step 1 (Recover the noise cost from the output).}
+Start at $u_0=x_0$ and define $u_i=(y_i-pu_{i-1})/q$. The two updates preserve $[-U,U]$. Given the input word, $Y_i$ is independent of the past output, so
+\begin{align}
+ \E[U_i\given x^n]&=x_i,\\
+ \E[Y_iU_{i-1}\given x^n]
+   &=(qx_i+px_{i-1})x_{i-1}\\
+   &=1-2q\one\{x_i\ne x_{i-1}\}.
+\end{align}
+The first line follows by induction from \eqref{eq:channel}. Thus the output cost
+\[
+ L(y^n)=\frac{h}{2q}\sum_{i=1}^n (1-y_i u_{i-1})
+\]
+satisfies $\E[L(Y^n)\given x^n]=H(Y^n\given X^n=x^n)$.
+
+\textit{Step 2 (Optimize the output law).}
+Let
+\[
+\begin{aligned}
+ Z_n&=\sum_{y^n}2^{-L(y^n)}=(\mathcal L^n\one)(x_0),\\
+ Q_n(y^n)&=2^{-L(y^n)}/Z_n.
+\end{aligned}
+\]
+With divergence in bits, the cost identity gives the chain
+\begin{align}
+ I(X^n;Y^n)
+ &= H(Y^n)-\E L(Y^n)\nonumber\\
+ &= \log_2 Z_n-D(P_{Y^n}\Vert Q_n)\nonumber\\
+ &\le \log_2 Z_n .
+\label{eq:gibbs}
+\end{align}
+Equality holds exactly when the input induces $Q_n$.
+
+\textit{Step 3 (Take the growth rate).}
+Write $\rho=p/q$ and $c=h\ln 2/(2q)$. If $\ln f$ is $K$-Lipschitz, each positive summand of $\mathcal L f$ has logarithm Lipschitz with constant $c+\rho K$. The sum has the same bound. Thus all $\ln(\mathcal L^n\one)$ are $c/(1-\rho)$-Lipschitz. Their values differ by a factor uniformly bounded in $n$. Positivity gives $\norm{\mathcal L^n}=\norm{\mathcal L^n\one}_\infty$. Therefore, by the spectral-radius formula,
+\begin{equation}
+\lim_n Z_n^{1/n}=\lim_n\norm{\mathcal L^n}^{1/n}=\lambda(p).
+\label{eq:growth}
+\end{equation}
+Combining \eqref{eq:gibbs}, \eqref{eq:growth}, and \eqref{eq:capacity} proves the converse.
+
+\section{Achievability by Inverting the Output Law}
+\textit{Step 1 (Invert one use).}
+For $s,x,y\in\{-1,1\}$, define
+\[
+\begin{aligned}
+ W(y\given x,s)&=\frac{1+y(qx+ps)}2,\\
+ v(x\given y,s)&=\frac{1+x(y-ps)/q}2.
+\end{aligned}
+\]
+For each $s$,
+\[
+\begin{aligned}
+ \sum_x v(x\given y',s)&=1,\\
+ \sum_x v(x\given y',s)W(y\given x,s)&=\one\{y=y'\}.
+\end{aligned}
+\]
+The unique preimage of $Q_n$ is therefore
+\begin{equation}
+P_n(x^n)=\sum_{y^n}Q_n(y^n)\prod_{i=1}^n v(x_i\given y_i,x_{i-1}).
+\label{eq:inverse}
+\end{equation}
+Indeed, summing over $x_n,\ldots,x_1$ shows it has total mass one. Applying the physical law and summing in the same order yields $Q_n$. The inverse can have signed entries, so positivity of \eqref{eq:inverse} is the remaining step.
+
+\textit{Step 2 (Reduce a word to repeats and changes).}
+Use $z=x_{i-1}u_{i-1}$ before a step. When the input repeats, the two inverse weights are $1$ and $-\rho$. When it changes, only the term $y_i=x_i$ survives, with weight $1/q$. Put
+\begin{align}
+(\mathcal X_0 g)(z)
+ &=e^{-c}\!\left[e^{cz}g\!\left(\frac{1-pz}{q}\right)
+ -\rho e^{-cz}g\!\left(\frac{-1-pz}{q}\right)\right],\\
+(\mathcal X_1 g)(z)
+ &=\frac{e^{-c-cz}}q\,g\!\left(\frac{1+pz}{q}\right).
+\end{align}
+Thus the recursion for the signed mass is
+\begin{equation}
+ Z_nP_n(x^n)=(\mathcal X_{t_1}\cdots\mathcal X_{t_n}\one)(1),
+ \qquad t_i=\one\{x_i\ne x_{i-1}\}.
+\label{eq:product}
+\end{equation}
+
+\begin{lemma}[A cone invariant under both updates]\label{lem:cone}
+For $0<p\le 0.147$, put
+\[
+ \kappa=\frac{c}{1-\rho},\qquad
+ b=\rho e^{4\kappa/q},\qquad
+ s=\frac{\kappa+bc}{1-b/q}.
+\]
+Both operators preserve the positive differentiable functions with
+$-\kappa\le(\ln g)'\le s$ on $[-U,U]$.
+\end{lemma}
+
+\begin{proof}
+Put $\theta=(\ln g)'$. For a change,
+\[
+\begin{aligned}
+ (\ln\mathcal X_1g)'&=-c+\rho\theta((1+pz)/q)\\
+ &\in[-c-\rho\kappa,-c+\rho s]\subseteq[-\kappa,s].
+\end{aligned}
+\]
+For a repeat, put $z_\pm=(\pm1-pz)/q$. The magnitude of the negative summand relative to the positive one is
+\[
+ \gamma=\rho e^{-2cz}\frac{g(z_-)}{g(z_+)}
+ \le\rho e^{2cU+2\kappa/q}=b<q .
+\]
+Here $z_+-z_-=2/q$ and $cU=\kappa/q$. The image is positive. Its logarithmic derivative equals
+\[
+ \frac{c-\rho\theta(z_+)+\gamma[c+\rho\theta(z_-)]}{1-\gamma}.
+\]
+The upper bound is
+\[
+ \frac{\kappa+\gamma(c+\rho s)}{1-\gamma}
+ \le \frac{\kappa+b(c+\rho s)}{1-b}=s .
+\]
+For the lower bound, adding $\kappa$ to the derivative leaves a numerator at least
+\[
+ c+\kappa-\rho s-2\rho b\kappa .
+\]
+Since $c=(1-\rho)\kappa$, a sufficient condition is
+\begin{equation}
+ \frac{\rho(1+b)}{1-b/q}+2\rho b\le 2-\rho .
+\label{eq:condition}
+\end{equation}
+
+\textit{Endpoint check.}
+The quantities $\rho,\kappa,b,1/q$ increase on this interval. At $p=147/1000$,
+\[
+\begin{gathered}
+ \rho<0.173,\qquad q=0.853,\qquad \kappa<0.296,\\
+ e^{4\kappa/q}<4.01,\qquad b<0.694.
+\end{gathered}
+\]
+The left side of \eqref{eq:condition} is then less than $1.813$, and its right side exceeds $1.827$. These are rational comparisons. For the logarithms in $\kappa$, with $t=(x-1)/(x+1)$, use
+\[
+ \ln x\le 2\sum_{j=0}^{19}\frac{t^{2j+1}}{2j+1}
+       +\frac{2t^{41}}{41(1-t^2)}.
+\]
+At $x=1000/147,1000/853$ these give upper bounds $1.918$ and $0.1591$, respectively. For the exponential at $a=1184/853$, the sum through degree $12$ has remainder at most $a^{13}/[13!(1-a/14)]$. It gives $e^a<4.01$.
+\end{proof}
+
+The constant function $\one$ belongs to the cone. By Lemma~\ref{lem:cone} and \eqref{eq:product}, all input word masses are positive. Thus the maximum in \eqref{eq:gibbs} equals $\log_2 Z_n$ at every block length. Equations \eqref{eq:capacity} and \eqref{eq:growth} give equality in Theorem~\ref{thm:main}. At $p=0$, the channel is noiseless and $\lambda(0)=2$.
+
+\section{A Criterion for Equality}
+For a two-sided output process, set
+\begin{equation}
+ \varphi(y)= -\frac{h}{2q}\left[1-\frac{y_0}{q}
+                      \sum_{j\ge0}(-\rho)^j y_{-1-j}\right].
+\label{eq:potential}
+\end{equation}
+Let $Q$ be the stationary law maximizing $h(Y)+\E\varphi(Y)$ on the full binary shift, where $h(Y)$ is entropy rate in bits.
+
+\begin{theorem}[Stationary inverse criterion]\label{thm:criterion}
+For $0\le p<1/2$, $Q$ is unique. Apply the finite-word inverse in \eqref{eq:inverse} to successive marginals of $Q$, starting at a fixed bit increasingly far in the past. Each fixed input cylinder has a limit. Then $C(p)=\log_2\lambda(p)$ if and only if all the limiting masses are nonnegative.
+\end{theorem}
+
+\begin{proof}
+\textit{Pressure and capacity.}
+The geometric decay in \eqref{eq:potential} makes the potential H\"older. The pressure is $\log_2\lambda(p)$ by \eqref{eq:growth}. Indeed, replacing the infinite-past scalar by $x_0$ changes a word's total cost by a uniformly bounded amount, because the two scalar recursions differ at step $i$ by $(-\rho)^i$ times their initial difference. The variational principle for the full shift gives \cite{bowen}
+\[
+ h(Y)+\E\varphi(Y)\le\log_2\lambda(p)
+\]
+with equality precisely at the unique equilibrium law $Q$. For a stationary input, the conditional noise cost calculation gives $\E\varphi(Y)=-h\Pr(X_0\ne X_{-1})$.
+
+The supremum of $h(Y)-h\Pr(X_0\ne X_{-1})$ over stationary inputs equals \eqref{eq:capacity}. To see the lower approximation, repeat independent optimal $n$-words with uniform phase. Discard the first output per block. The retained output vectors are independent given the phase and have the same law as in the fixed-start channel. Their entropy gives a lower bound on the full output entropy rate. Discarding the first output costs at most one bit, and the inter-block input change adds at most $h$ bits of noise per block. In the other direction, the stationary input's mutual information per block is at most the maximum over the two fixed starts plus one bit, by revealing $X_0$. The two maxima agree by bit-complement symmetry. The stationary objective attains its supremum. Entropy rate is an infimum of continuous normalized block entropies, the flip probability is continuous, and the stationary input space is compact. Equality therefore holds exactly when a stationary input induces $Q$.
+
+\textit{Recover the input cylinders.}
+Given a complete input path, write $m_j=\E[Y_j\given X]$. For $a<t$,
+\begin{equation}
+ X_t=\frac1q\sum_{j=a+1}^t(-\rho)^{t-j}m_j+(-\rho)^{t-a}X_a .
+\label{eq:recover}
+\end{equation}
+In the input product $X_{t_1}\cdots X_{t_k}$ with $t_1<\cdots<t_k$, expand the rightmost factor using $a=t_{k-1}$. The sum introduces one output index later than all remaining input indices. The boundary term cancels a pair by $X_{t_{k-1}}^2=1$. Repeat until there are zero or one input factors. Expand the last factor to the initial bit. Thus all output indices in each product are distinct. Replacing their means by the corresponding outputs preserves conditional expectations. The resulting output function converges uniformly as the initial index tends to $-\infty$, since $\rho<1$.
+
+Under the finite signed inverse, the input moment equals the expectation of this function under the target output marginal. All moments therefore converge. The identity $\one\{X_i=x_i\}=(1+x_iX_i)/2$ gives convergence of cylinder masses. Their limits are consistent and stationary, since the infinite-past formula is invariant under shifting all indices. If nonnegative, they define a stationary input that induces $Q$: each output probability depends linearly on finitely many input cylinders and passes to the limit. Conversely, an input inducing $Q$ has these moments by the same expansion, hence nonnegative cylinder masses.
+\end{proof}
+
+\textit{Form of the optimal output.}
+Equation \eqref{eq:potential} gives pair interactions proportional to $(-\rho)^{j-1}$ at lag $j\ge1$. The optimal output in the exact range is a Gibbs spin chain with geometrically decaying pair interactions.
+
+\section{Finite Input Memory at Low Noise}
+Let $\mathcal A$ be a finite common input and output alphabet. Given the input word, outputs are independent, with matrices
+$K_s(x,y)=\Pr(Y_i=y\given X_i=x,X_{i-1}=s)$.
+Write $M_s=K_s^{-1}$, with rows indexed by output symbols. On signed vectors of mass one define
+\begin{align}
+ (u\circ y)(x)&=\sum_s u(s)M_s(y,x),\\
+ \ell(u,y)&=\sum_{s,x}u(s)M_s(y,x)H_{\rm e}(K_s(x,\cdot)),
+ \label{eq:generalloss}
+\end{align}
+where $H_{\rm e}$ is entropy in nats.
+
+\begin{theorem}[Finite input memory]\label{thm:general}
+For each alphabet size, there is a neighborhood of the identity such that if all $K_s$ lie in it, the capacity in bits is $\log_2\lambda$, with $\lambda$ the spectral radius of
+\[
+ (\mathcal L f)(u)=\sum_{y\in\mathcal A}e^{-\ell(u,y)} f(u\circ y)
+\]
+on continuous functions of $u$ with $\sum_su(s)=1$ and $\norm{u}_1\le2$. A fixed longer input memory is covered by grouping symbols into blocks.
+\end{theorem}
+
+\begin{proof}
+\textit{Inverse and upper bound.}
+Start at $u_0=\delta_{x_0}$. Conditional on $x^n$, the update $u_i=u_{i-1}\circ Y_i$ gives $\E[u_i\given x^n]=\delta_{x_i}$ by $K_sM_s=I$. The same conditioning gives
+\[
+ \E\left[\sum_i\ell(u_{i-1},Y_i)\given x^n\right]
+ =H_{\rm e}(Y^n\given X^n=x^n).
+\]
+Thus \eqref{eq:gibbs} applies in nats with weights $e^{-\sum_i\ell(u_{i-1},y_i)}$. The word inverse multiplies $M_{x_{i-1}}(y_i,x_i)$ along the candidate input word, just as in \eqref{eq:inverse}.
+
+\textit{Uniform positivity.}
+Put $d=|\mathcal A|$, $\delta=\max_s\norm{M_s-I}_\infty$, and $\eta=\max_{s,x}H_{\rm e}(K_s(x,\cdot))$. The matrix norm is the maximum absolute row sum. It suffices that $\delta\le 1/(16d)$ and $\eta\le 1/16$. On the stated domain,
+\begin{align}
+ \norm{u\circ y-\delta_y}_1&\le 2\delta,\\
+ \norm{u\circ y-u'\circ y}_1&\le\delta\norm{u-u'}_1,\\
+ |\ell(u,y)|&\le2(1+\delta)\eta,\\
+ |\ell(u,y)-\ell(u',y)|&\le(1+\delta)\eta\norm{u-u'}_1 .
+\end{align}
+The first two follow by subtracting the identity row from each inverse row. The first also gives invariance of the domain.
+
+Take $f>0$ with $\ln f$ Lipschitz with constant $3\eta$. For fixed consecutive inputs $(s,x)$ the inverse step is
+\[
+ \sum_y M_s(y,x)e^{-\ell(u,y)} f(u\circ y).
+\]
+Factor out the $y=x$ term, which has coefficient at least $1-\delta$. The remaining multiplier is $1+E(u)$. Each log-weight $-\ell(u,y)+\ln f(u\circ y)$ has Lipschitz constant at most $a=(1+4\delta)\eta$. The ratio of any weight to the $y=x$ weight is at most $\exp((16+4\delta)\eta)<3$. Each other coefficient has magnitude at most $\delta$, so
+\[
+ |E(u)|\le\frac{3d\delta}{1-\delta}\le\frac15,
+ \qquad \operatorname{Lip}(E)\le 2a/5.
+\]
+The latter uses the mean-value bound for the exponential of each log-weight difference. The sum is positive and its logarithm has Lipschitz constant at most $a+(2a/5)/(1-1/5)\le3\eta$. Inducting from $\one$ gives positivity of every inverse word. The unsigned transfer iterates also preserve the logarithmic Lipschitz bound by positivity and the log-weight bounds. Equation \eqref{eq:growth} then applies on the compact domain. The smallness conditions hold in a neighborhood of the identity.
+
+For a channel using the previous $m$ inputs, group $m$ symbols into a letter. Each output block depends on the current and previous input blocks. The block matrices approach the identity as the constituent output laws approach their identity laws, by the union bound. Divide the block capacity by $m$ to obtain bits per original use.
+\end{proof}
+
+\balance
+\section*{Acknowledgment}
+AI tools assisted with the initial working note, mathematical checking, and manuscript preparation.
+
+\begin{thebibliography}{8}
+\bibitem{bb} T. Berger and F. Bonomi, \emph{Capacity and zero-error capacity of Ising channels}, IEEE Trans. Inf. Theory, vol.~36, pp.~173--180, 1990.
+\bibitem{sr} A. Sharov and R. M. Roth, \emph{On the capacity of generalized Ising channels}, IEEE Trans. Inf. Theory, vol.~63, pp.~2338--2356, 2017. \href{https://doi.org/10.1109/TIT.2016.2645560}{DOI: 10.1109/TIT.2016.2645560}.
+\bibitem{mj} Moki and Julio, \emph{Exact ceilings for channels with memory}, v1.1, Zenodo, 2026. \href{https://doi.org/10.5281/zenodo.24629421}{DOI: 10.5281/zenodo.24629421}.
+\bibitem{sp} E. Spivak and H. H. Permuter, \emph{Single-letter bounds for finite-state channels without feedback}, v2, Zenodo, 2026. \href{https://doi.org/10.5281/zenodo.25757426}{DOI: 10.5281/zenodo.25757426}.
+\bibitem{muroga} S. Muroga, \emph{On the capacity of a discrete channel. I}, J. Phys. Soc. Japan, vol.~8, pp.~484--494, 1953. \href{https://doi.org/10.1143/JPSJ.8.484}{DOI: 10.1143/JPSJ.8.484}.
+\bibitem{lutz} T. Lutz, \emph{Various views on the trapdoor channel and an upper bound on its capacity}, 2014. \href{https://arxiv.org/abs/1401.4575}{arXiv:1401.4575}.
+\bibitem{bbt} D. Blackwell, L. Breiman, and A. J. Thomasian, \emph{Proof of Shannon's transmission theorem for finite-state indecomposable channels}, Ann. Math. Statist., vol.~29, pp.~1209--1220, 1958. \href{https://doi.org/10.1214/aoms/1177706452}{DOI: 10.1214/aoms/1177706452}.
+\bibitem{bowen} R. Bowen, \emph{Equilibrium States and the Ergodic Theory of Anosov Diffeomorphisms}, Ch.~1, Springer. \href{https://doi.org/10.1007/BFb0081279}{DOI: 10.1007/BFb0081279}.
+\end{thebibliography}
+\end{document}
