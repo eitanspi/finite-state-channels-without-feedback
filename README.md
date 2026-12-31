@@ -18,7 +18,7 @@ Extract the source archive and run pdflatex on main.tex twice. The archive inclu
 
 ## Related preprint
 
-[Exact Capacity of the Low-Noise Ising Channel Without Feedback](https://eitanspi.github.io/finite-state-channels-without-feedback/ising-exact/) — Eitan Spivak, 31 December 2026.
+[Exact Capacity of the Low-Noise Ising Channel Without Feedback](https://eitanspi.github.io/finite-state-channels-without-feedback/ising-exact/) — Eitan Spivak and Haim H. Permuter, 31 December 2026.
 
 ## Citation
 

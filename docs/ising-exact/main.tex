@@ -1,7 +1,7 @@
 \documentclass[conference]{IEEEtran}
 \usepackage{amsmath,amssymb,amsthm,mathtools,tikz,balance}
 \usetikzlibrary{arrows.meta,positioning}
-\usepackage[hidelinks,pdftitle={Exact Capacity of the Low-Noise Ising Channel Without Feedback},pdfauthor={Eitan Spivak}]{hyperref}
+\usepackage[hidelinks,pdftitle={Exact Capacity of the Low-Noise Ising Channel Without Feedback},pdfauthor={Eitan Spivak and Haim H. Permuter}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \newcommand{\E}{\mathbb E}
@@ -12,9 +12,14 @@
 \title{Exact Capacity of the Low-Noise Ising Channel\\Without Feedback}
 \author{\IEEEauthorblockN{Eitan Spivak}
 \IEEEauthorblockA{Ben-Gurion University of the Negev\\
-\href{mailto:eitansp@post.bgu.ac.il}{eitansp@post.bgu.ac.il}\\
-\textit{Preprint, December 31, 2026}}}
+\href{mailto:eitansp@post.bgu.ac.il}{eitansp@post.bgu.ac.il}}
+\and
+\IEEEauthorblockN{Haim H. Permuter}
+\IEEEauthorblockA{Ben-Gurion University of the Negev\\
+\href{mailto:haimp@bgu.ac.il}{haimp@bgu.ac.il}}}
+
 \maketitle
+\noindent{\small\textit{Preprint, December 31, 2026}}\par\smallskip
 
 \begin{abstract}
 We determine the no-feedback capacity of the binary Ising channel when the probability $p$ of outputting the previous input is at most $0.147$. The capacity is the base-two logarithm of the spectral radius of an explicit positive operator on functions of one real variable. The same expression upper-bounds capacity for every $0\le p<1/2$. The converse follows from a scalar inverse recursion that expresses the conditional noise entropy as the expectation of an output-only cost. For achievability, we invert the resulting Gibbs output law and prove that the candidate input masses are positive at every block length. We also give an equality criterion in terms of the stationary Gibbs output and extend the low-noise argument to channels with finite input memory.
